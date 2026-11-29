@@ -34,6 +34,7 @@ import {
 import {
   getActiveFutureDepartures,
   getLowestDepartureAdultPrice,
+  isPackageExpired,
   resolvePackageDepartures,
 } from "@/lib/travel/departures";
 import { PackageBuilder } from "@/components/travel/packages/package-builder";
@@ -148,7 +149,7 @@ export function PackagesClient() {
       return;
     }
     const allDeps = resolvePackageDepartures(pkg);
-    const activeFuture = getActiveFutureDepartures(allDeps);
+    const activeFuture = getActiveFutureDepartures(allDeps, undefined, pkg.expiresAt);
     if (activeFuture.length > 1) {
       setQuoteDepartureModalPkg(pkg);
       return;
@@ -363,10 +364,13 @@ export function PackagesClient() {
             const services = extractPackageServices(pkg);
             const displayDays = calculatePackageDisplayDays(pkg);
             const allDeps = resolvePackageDepartures(pkg);
-            const activeFutureDeps = getActiveFutureDepartures(allDeps);
+            const activeFutureDeps = getActiveFutureDepartures(allDeps, undefined, pkg.expiresAt);
+            const packageExpired = isPackageExpired(pkg.expiresAt);
+            const hasValidDepartures = !packageExpired && activeFutureDeps.length > 0;
             const lowestPrice = getLowestDepartureAdultPrice(allDeps);
             const displayPrice = lowestPrice ?? pkg.totals.finalTotal;
             const hasMultipleDepartures = activeFutureDeps.length > 1 || allDeps.length > 1;
+            const firstDeadline = allDeps[0]?.bookingDeadline || pkg.expiresAt;
 
             return (
               <div
@@ -391,6 +395,16 @@ export function PackagesClient() {
                         ? "Borrador"
                         : "Archivado"}
                     </span>
+                    {(packageExpired || activeFutureDeps.length === 0) && (
+                      <span className="text-[11px] font-semibold uppercase px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-600 border border-rose-500/20">
+                        Vencido
+                      </span>
+                    )}
+                    {!packageExpired && activeFutureDeps.length > 0 && firstDeadline && (
+                      <span className="text-[11px] text-muted-foreground font-medium">
+                        Vence: {firstDeadline}
+                      </span>
+                    )}
                   </div>
 
                   {/* Title & Destination */}
@@ -524,11 +538,12 @@ export function PackagesClient() {
                   <div className="flex items-center gap-2 pt-1 border-t border-border/50">
                     <Button
                       size="sm"
+                      disabled={!hasValidDepartures}
                       onClick={() => handleQuoteWithPackage(pkg)}
                       className="flex-1 gap-1.5 text-xs font-semibold shadow-sm"
                     >
                       <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-                      Cotizar con este Paquete
+                      {hasValidDepartures ? "Cotizar con este Paquete" : "Paquete Vencido"}
                     </Button>
 
                     <Button
@@ -589,7 +604,11 @@ export function PackagesClient() {
               </p>
             </div>
             <div className="space-y-2 max-h-72 overflow-y-auto">
-              {getActiveFutureDepartures(resolvePackageDepartures(quoteDepartureModalPkg)).map(
+              {getActiveFutureDepartures(
+                resolvePackageDepartures(quoteDepartureModalPkg),
+                undefined,
+                quoteDepartureModalPkg.expiresAt
+              ).map(
                 (dep: TravelPackageDeparture, idx: number) => (
                   <button
                     key={dep.id}

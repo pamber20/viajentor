@@ -67,7 +67,9 @@ export function renderPackagesCatalog(packages?: TravelPackageDto[]): string | n
   const catalogEntries = packages
     .map((pkg, idx) => {
       const activeFutureDeps = getActiveFutureDepartures(
-        resolvePackageDepartures(pkg)
+        resolvePackageDepartures(pkg),
+        undefined,
+        pkg.expiresAt
       ).sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
 
       if (activeFutureDeps.length === 0) return null;
@@ -92,9 +94,13 @@ export function renderPackagesCatalog(packages?: TravelPackageDto[]): string | n
             dep.spots !== null && dep.spots !== undefined
               ? ` | Cupos disponibles: ${dep.spots}`
               : "";
+          const deadline = dep.bookingDeadline || pkg.expiresAt;
+          const venceInfo = deadline
+            ? ` | Válido para reservar hasta: ${deadline}`
+            : "";
           const tariffs = renderDepartureTariffs(pkg, dep);
           return [
-            `    - Salida #${dIdx + 1} [departureId: "${dep.id}"]: ${dep.startDate} al ${dep.endDate} (${duracion})${cuposInfo}`,
+            `    - Salida #${dIdx + 1} [departureId: "${dep.id}"]: ${dep.startDate} al ${dep.endDate} (${duracion})${cuposInfo}${venceInfo}`,
             tariffs,
           ].join("\n");
         })

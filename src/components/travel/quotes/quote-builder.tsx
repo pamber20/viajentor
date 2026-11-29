@@ -271,7 +271,7 @@ export function QuoteBuilder({
 
   function applyPackage(pkg: TravelPackageDto, departureId?: string | null) {
     const allDeps = resolvePackageDepartures(pkg);
-    const activeFuture = getActiveFutureDepartures(allDeps);
+    const activeFuture = getActiveFutureDepartures(allDeps, undefined, pkg.expiresAt);
     const chosenDep =
       (departureId ? allDeps.find((d) => d.id === departureId) : undefined) ??
       activeFuture[0] ??

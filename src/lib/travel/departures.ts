@@ -13,10 +13,19 @@ function newId(prefix = "id"): string {
 }
 
 /**
- * Returns today's YYYY-MM-DD in UTC (or Colombia local if needed; ISO date string comparison).
+ * Returns today's YYYY-MM-DD in Colombia local time (`America/Bogota`), falling back to UTC if unavailable.
  */
 export function getTodayIsoDate(): string {
-  return new Date().toISOString().slice(0, 10);
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Bogota",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
 }
 
 /**
@@ -28,6 +37,32 @@ export function isDeparturePast(
 ): boolean {
   if (!startDate || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return false;
   return startDate < referenceDate;
+}
+
+/**
+ * Returns true when `expiresAt` is a valid YYYY-MM-DD strictly before `referenceDate` (inclusive on the expiration day).
+ */
+export function isPackageExpired(
+  expiresAt?: string | null,
+  referenceDate: string = getTodayIsoDate(),
+): boolean {
+  if (!expiresAt || !/^\d{4}-\d{2}-\d{2}$/.test(expiresAt)) return false;
+  return referenceDate > expiresAt;
+}
+
+/**
+ * Returns true when the departure's `bookingDeadline` or the package's `expiresAt` has passed (`referenceDate > deadline`).
+ */
+export function isDepartureExpired(
+  dep: Pick<TravelPackageDeparture, "bookingDeadline">,
+  packageExpiresAt?: string | null,
+  referenceDate: string = getTodayIsoDate(),
+): boolean {
+  if (isPackageExpired(packageExpiresAt, referenceDate)) return true;
+  if (!dep.bookingDeadline || !/^\d{4}-\d{2}-\d{2}$/.test(dep.bookingDeadline)) {
+    return false;
+  }
+  return referenceDate > dep.bookingDeadline;
 }
 
 /**
@@ -58,6 +93,7 @@ export function resolvePackageDepartures(pkg: {
         dep.spots === null || dep.spots === undefined || dep.spots === ("" as unknown)
           ? null
           : Number(dep.spots),
+      bookingDeadline: dep.bookingDeadline ?? null,
       status: dep.status === "closed" ? "closed" : "active",
       ...(dep.totals ? { totals: dep.totals } : {}),
     }));
@@ -75,20 +111,26 @@ export function resolvePackageDepartures(pkg: {
         ? pkg.amortizationSchedule
         : [],
       spots: null,
+      bookingDeadline: null,
       status: pkg.status === "inactive" ? "closed" : "active",
     },
   ];
 }
 
 /**
- * Filters out closed and past departures. Used for the AI catalog and the quote package selector.
+ * Filters out closed, past, and expired departures. Used for the AI catalog and the manual quote package selector.
  */
 export function getActiveFutureDepartures(
   departures: TravelPackageDeparture[],
   referenceDate: string = getTodayIsoDate(),
+  packageExpiresAt?: string | null,
 ): TravelPackageDeparture[] {
+  if (isPackageExpired(packageExpiresAt, referenceDate)) return [];
   return departures.filter(
-    (dep) => dep.status !== "closed" && !isDeparturePast(dep.startDate, referenceDate),
+    (dep) =>
+      dep.status !== "closed" &&
+      !isDeparturePast(dep.startDate, referenceDate) &&
+      !isDepartureExpired(dep, packageExpiresAt, referenceDate),
   );
 }
 
@@ -238,6 +280,8 @@ export type ResolveDepartureResult =
   | {
       ok: false;
       reason:
+        | "package_expired"
+        | "departure_expired"
         | "no_active_future_departures"
         | "departure_not_found"
         | "departure_unavailable"
@@ -246,20 +290,20 @@ export type ResolveDepartureResult =
 
 /**
  * Resolves and validates the target departure for a quote (e.g., AI `create_quote`).
- * - Rejects closed or past departures.
+ * - Rejects expired packages, expired departures (`bookingDeadline`), closed, or past departures.
  * - Requires `requestedDepartureId` when the package has more than 1 active future departure.
  */
 export function resolveDepartureForQuote(
-  pkg: Parameters<typeof resolvePackageDepartures>[0],
+  pkg: Parameters<typeof resolvePackageDepartures>[0] & { expiresAt?: string | null },
   requestedDepartureId?: string | null,
   referenceDate: string = getTodayIsoDate(),
 ): ResolveDepartureResult {
-  const allDeps = resolvePackageDepartures(pkg);
-  const activeFutureDeps = getActiveFutureDepartures(allDeps, referenceDate);
-
-  if (activeFutureDeps.length === 0) {
-    return { ok: false, reason: "no_active_future_departures" };
+  if (isPackageExpired(pkg.expiresAt, referenceDate)) {
+    return { ok: false, reason: "package_expired" };
   }
+
+  const allDeps = resolvePackageDepartures(pkg);
+  const activeFutureDeps = getActiveFutureDepartures(allDeps, referenceDate, pkg.expiresAt);
 
   if (requestedDepartureId && requestedDepartureId.trim()) {
     const reqId = requestedDepartureId.trim();
@@ -267,10 +311,17 @@ export function resolveDepartureForQuote(
     if (!match) {
       return { ok: false, reason: "departure_not_found" };
     }
+    if (isDepartureExpired(match, pkg.expiresAt, referenceDate)) {
+      return { ok: false, reason: "departure_expired" };
+    }
     if (match.status === "closed" || isDeparturePast(match.startDate, referenceDate)) {
       return { ok: false, reason: "departure_unavailable" };
     }
     return { ok: true, departure: match };
+  }
+
+  if (activeFutureDeps.length === 0) {
+    return { ok: false, reason: "no_active_future_departures" };
   }
 
   if (activeFutureDeps.length > 1) {

@@ -121,6 +121,7 @@ export interface TravelPackageDeparture {
   selectedHotelId?: string | null;
   amortizationSchedule?: TravelInstallment[] | null;
   spots?: number | null;
+  bookingDeadline?: string | null;
   status: DepartureStatus;
   totals?: DetailedQuoteTotals;
 }

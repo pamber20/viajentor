@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { normalizeMx } from "@/lib/meta/client";
+import { BSUID_PREFIX } from "@/server/inbox/identity";
 import { ingestInboundMessage } from "@/server/inbox/ingest";
 import { applyStatusUpdate } from "@/server/inbox/status";
 import { safeEqual } from "@/server/inbox/webhook";
@@ -53,9 +54,11 @@ export type YCloudWebhookInboundEvent = {
   createTime?: string;
   whatsappInboundMessage: {
     id: string;
-    from: string;
+    from?: string;
+    fromUserId?: string;
+    fromParentUserId?: string;
     to: string;
-    customerProfile?: { name?: string };
+    customerProfile?: { name?: string; username?: string };
     type: string;
     text?: { body?: string };
     image?: { link?: string; caption?: string; mimeType?: string };
@@ -122,7 +125,8 @@ export async function processYCloudWebhookPayload(
     payload.type === "whatsapp.inbound_message.received"
   ) {
     const inbound = (payload as YCloudWebhookInboundEvent).whatsappInboundMessage;
-    if (!inbound?.to || !inbound.from || !inbound.id) return;
+    const hasSender = Boolean(inbound?.from?.trim() || inbound?.fromUserId?.trim());
+    if (!inbound?.to || !hasSender || !inbound.id) return;
 
     const creds = await getYCloudCredentialsByPhoneNumber(inbound.to);
     if (!creds) {
@@ -132,8 +136,14 @@ export async function processYCloudWebhookPayload(
       return;
     }
 
-    const rawFrom = inbound.from.replace(/^\+/, "").trim();
-    const fromPhone = normalizeMx(rawFrom);
+    const rawFrom = inbound.from ? inbound.from.replace(/^\+/, "").trim() : "";
+    const fromPhone = rawFrom ? normalizeMx(rawFrom) : null;
+    const waUserId = inbound.fromUserId?.trim() || null;
+    const identityKey = fromPhone ?? `${BSUID_PREFIX}${waUserId}`;
+    const profileName =
+      inbound.customerProfile?.name?.trim() ||
+      inbound.customerProfile?.username?.trim() ||
+      null;
 
     let type = inbound.type || "text";
     let text: string | null = null;
@@ -213,11 +223,11 @@ export async function processYCloudWebhookPayload(
     await ingestInboundMessage({
       organizationId: creds.organizationId,
       identity: {
-        identity: fromPhone,
+        identity: identityKey,
         channel: "whatsapp",
         phone: fromPhone,
-        waUserId: null,
-        profileName: inbound.customerProfile?.name?.trim() || null,
+        waUserId,
+        profileName,
       },
       waMessageId: inbound.id,
       type,

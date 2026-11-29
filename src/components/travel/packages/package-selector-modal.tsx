@@ -27,6 +27,7 @@ import {
 import {
   getActiveFutureDepartures,
   getLowestDepartureAdultPrice,
+  isPackageExpired,
   resolvePackageDepartures,
 } from "@/lib/travel/departures";
 import type { TravelPackageDto } from "@/server/travel/packages";
@@ -79,6 +80,13 @@ export function PackageSelectorModal({
   const filteredPackages = useMemo(() => {
     return packages.filter((pkg) => {
       if (filterActiveOnly && pkg.status !== "active") return false;
+      if (isPackageExpired(pkg.expiresAt)) return false;
+      const validDeps = getActiveFutureDepartures(
+        resolvePackageDepartures(pkg),
+        undefined,
+        pkg.expiresAt
+      );
+      if (validDeps.length === 0) return false;
       if (!search.trim()) return true;
       const q = search.toLowerCase();
       const matchTitle = pkg.title.toLowerCase().includes(q);
@@ -172,7 +180,7 @@ export function PackageSelectorModal({
                 const services = extractPackageServices(pkg);
                 const displayDays = calculatePackageDisplayDays(pkg);
                 const allDeps = resolvePackageDepartures(pkg);
-                const activeFutureDeps = getActiveFutureDepartures(allDeps);
+                const activeFutureDeps = getActiveFutureDepartures(allDeps, undefined, pkg.expiresAt);
                 const lowestPrice = getLowestDepartureAdultPrice(allDeps);
                 const displayPrice = lowestPrice ?? pkg.totals.finalTotal;
                 const hasMultipleDepartures = activeFutureDeps.length > 1;
@@ -320,7 +328,11 @@ export function PackageSelectorModal({
                   </p>
                 </div>
                 <div className="space-y-2 max-h-64 overflow-y-auto">
-                  {getActiveFutureDepartures(resolvePackageDepartures(pickingPkg)).map(
+                  {getActiveFutureDepartures(
+                    resolvePackageDepartures(pickingPkg),
+                    undefined,
+                    pickingPkg.expiresAt
+                  ).map(
                     (dep, idx) => (
                       <button
                         key={dep.id}

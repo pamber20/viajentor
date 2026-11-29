@@ -36,6 +36,7 @@ import {
 } from "@/lib/travel/pricing";
 import {
   diffIsoDays,
+  isDepartureExpired,
   isDeparturePast,
   resolvePackageDepartures,
   shiftDaysToDeparture,
@@ -106,6 +107,7 @@ export function PackageBuilder({
         selectedHotelId: null,
         amortizationSchedule: [],
         spots: null,
+        bookingDeadline: "",
         status: "active",
       },
     ];
@@ -116,6 +118,9 @@ export function PackageBuilder({
   const [departures, setDepartures] = useState<TravelPackageDeparture[]>(initialDepartures);
   const [activeDepartureId, setActiveDepartureId] = useState<string>(firstDeparture?.id ?? "dep_1");
   const [spots, setSpots] = useState<number | null>(firstDeparture?.spots ?? null);
+  const [bookingDeadline, setBookingDeadline] = useState<string>(
+    firstDeparture?.bookingDeadline ?? initialPackage?.expiresAt ?? ""
+  );
   const [departureStatus, setDepartureStatus] = useState<DepartureStatus>(
     firstDeparture?.status ?? "active"
   );
@@ -124,6 +129,7 @@ export function PackageBuilder({
   const [title, setTitle] = useState(initialPackage?.title ?? "");
   const [description, setDescription] = useState(initialPackage?.description ?? "");
   const [status, setStatus] = useState<PackageStatus>(initialPackage?.status ?? "active");
+  const [expiresAt, setExpiresAt] = useState<string>(initialPackage?.expiresAt ?? "");
   const [destination, setDestination] = useState(initialPackage?.destination ?? "");
   const [originCity, setOriginCity] = useState(initialPackage?.originCity ?? "");
   const [departureAirport, setDepartureAirport] = useState(initialPackage?.departureAirport ?? "");
@@ -353,6 +359,7 @@ export function PackageBuilder({
             selectedHotelId,
             amortizationSchedule,
             spots,
+            bookingDeadline: bookingDeadline || null,
             status: departureStatus,
           }
         : dep
@@ -373,6 +380,7 @@ export function PackageBuilder({
     setSelectedHotelId(dep.selectedHotelId ?? null);
     setAmortizationSchedule(dep.amortizationSchedule ?? []);
     setSpots(dep.spots ?? null);
+    setBookingDeadline(dep.bookingDeadline ?? "");
     setDepartureStatus(dep.status ?? "active");
   }
 
@@ -404,6 +412,7 @@ export function PackageBuilder({
           selectedHotelId,
           amortizationSchedule: [],
           spots,
+          bookingDeadline: "",
           status: "active",
         }
       : {
@@ -415,6 +424,7 @@ export function PackageBuilder({
           selectedHotelId: null,
           amortizationSchedule: [],
           spots: null,
+          bookingDeadline: "",
           status: "active",
         };
     const nextList = [...updated, newDep];
@@ -453,6 +463,9 @@ export function PackageBuilder({
           toStartDate: val,
         })
       );
+      if (bookingDeadline) {
+        setBookingDeadline(shiftIsoDate(bookingDeadline, deltaDays));
+      }
     }
     let newEndDate = endDate;
     if (flightType !== "one-way") {
@@ -971,6 +984,16 @@ export function PackageBuilder({
         handleSelectDeparture(dep.id);
         return;
       }
+      if (!dep.bookingDeadline) {
+        toast(`${label}: la fecha de vencimiento de venta es obligatoria`, "warning");
+        handleSelectDeparture(dep.id);
+        return;
+      }
+      if (dep.startDate && dep.bookingDeadline > dep.startDate) {
+        toast(`${label}: la fecha de vencimiento no puede ser posterior a la fecha de salida`, "warning");
+        handleSelectDeparture(dep.id);
+        return;
+      }
       const rangeKey = `${dep.startDate}|${dep.endDate}`;
       if (seenRanges.has(rangeKey)) {
         toast(`${label}: ya existe otra salida con exactamente las mismas fechas (${dep.startDate} al ${dep.endDate})`, "warning");
@@ -1016,6 +1039,7 @@ export function PackageBuilder({
         days: firstDep.days,
         amortizationSchedule: firstDep.amortizationSchedule ?? [],
         departures: mergedDepartures,
+        expiresAt: expiresAt.trim() || null,
         inclusions: inclusions.trim() || null,
         exclusions: exclusions.trim() || null,
         policies: policies.trim() || null,
@@ -1438,7 +1462,9 @@ export function PackageBuilder({
                       const depEnd = isActive ? endDate : dep.endDate;
                       const depStatus = isActive ? departureStatus : dep.status;
                       const depSpots = isActive ? spots : dep.spots;
+                      const depDeadline = isActive ? bookingDeadline : dep.bookingDeadline;
                       const past = isDeparturePast(depStart);
+                      const expired = isDepartureExpired({ bookingDeadline: depDeadline }, expiresAt);
                       return (
                         <div
                           key={dep.id}
@@ -1475,6 +1501,15 @@ export function PackageBuilder({
                                 Pasada
                               </span>
                             )}
+                            {!past && expired && (
+                              <span
+                                className={`rounded px-1 py-0.5 text-[9px] font-bold uppercase ${
+                                  isActive ? "bg-white/20 text-white" : "bg-rose-500/15 text-rose-600"
+                                }`}
+                              >
+                                Vencida
+                              </span>
+                            )}
                             {depSpots !== null && depSpots !== undefined && (
                               <span
                                 className={`rounded px-1 py-0.5 text-[9px] font-semibold ${
@@ -1505,8 +1540,8 @@ export function PackageBuilder({
                   </div>
                 </div>
 
-                {/* Fechas, Días, Noches, Cupos y Estado de la Salida Activa */}
-                <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
+                {/* Fechas, Días, Noches, Vencimiento, Cupos y Estado de la Salida Activa */}
+                <div className="grid grid-cols-2 sm:grid-cols-7 gap-3">
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-text-2">Fecha Ida *</label>
                     <Input
@@ -1527,6 +1562,16 @@ export function PackageBuilder({
                       disabled={flightType === "one-way"}
                       min={startDate}
                       onChange={(e) => handleEndDateChange(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-text-2">Vence venta *</label>
+                    <Input
+                      type="date"
+                      required
+                      max={startDate || undefined}
+                      value={bookingDeadline}
+                      onChange={(e) => setBookingDeadline(e.target.value)}
                     />
                   </div>
                   <div className="space-y-1">
@@ -1576,6 +1621,14 @@ export function PackageBuilder({
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-text-2">Vencimiento general del paquete</label>
+                    <Input
+                      type="date"
+                      value={expiresAt}
+                      onChange={(e) => setExpiresAt(e.target.value)}
+                    />
+                  </div>
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-text-2">Pasajeros Base (Adultos) *</label>
                     <Input

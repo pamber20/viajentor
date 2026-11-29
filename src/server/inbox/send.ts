@@ -540,7 +540,7 @@ export async function sendMediaMessage(input: {
   if (target.ycloud) {
     try {
       const ycloud = target.ycloud;
-      const to = target.recipient.startsWith("+") ? target.recipient : `+${target.recipient}`;
+      const recipientField = ycloudRecipientField(target.destinatario);
       const fileUrl = await uploadYCloudMedia(ycloud.apiKey, input.file);
 
       const mediaPayload: Record<string, unknown> = {
@@ -553,7 +553,7 @@ export async function sendMediaMessage(input: {
 
       const waMessageId = await sendYCloudMessage(ycloud.apiKey, {
         from: ycloud.phoneNumber,
-        to,
+        ...recipientField,
         type: kind,
         [kind]: mediaPayload,
       });
@@ -713,7 +713,7 @@ export async function sendStructured(
   const waMessageId = target.ycloud
     ? await sendYCloudMessage(target.ycloud.apiKey, {
         from: target.ycloud.phoneNumber,
-        to: target.recipient.startsWith("+") ? target.recipient : `+${target.recipient}`,
+        ...ycloudRecipientField(target.destinatario),
         ...payload,
       })
     : await callGraphSend(target.credentials!, {
@@ -780,14 +780,23 @@ export async function callGraphSend(
   }
 }
 
+function ycloudRecipientField(
+  destinatario: SendTarget["destinatario"]
+): { to: string } | { recipient: string } {
+  if ("to" in destinatario) {
+    const to = destinatario.to.startsWith("+") ? destinatario.to : `+${destinatario.to}`;
+    return { to };
+  }
+  return { recipient: destinatario.recipient };
+}
+
 /** Envío de texto por YCloud. */
 async function callYCloudSend(target: SendTarget, text: string): Promise<string> {
   const ycloud = target.ycloud!;
-  const to = target.recipient.startsWith("+") ? target.recipient : `+${target.recipient}`;
   try {
     return await sendYCloudMessage(ycloud.apiKey, {
       from: ycloud.phoneNumber,
-      to,
+      ...ycloudRecipientField(target.destinatario),
       type: "text",
       text: { body: text },
     });

@@ -25,6 +25,7 @@ const departureSchema = z.object({
   selectedHotelId: z.string().optional().nullable(),
   amortizationSchedule: z.array(z.any()).optional().nullable(),
   spots: z.number().int().min(0).optional().nullable(),
+  bookingDeadline: z.string().optional().nullable(),
   status: z.enum(["active", "closed"]).default("active"),
 }) as z.ZodType<TravelPackageDeparture>;
 
@@ -55,6 +56,7 @@ const updatePackageSchema = z.object({
   days: z.array(z.any()).optional() as z.ZodType<TravelDay[] | undefined>,
   amortizationSchedule: z.array(z.any()).optional().nullable(),
   departures: z.array(departureSchema).optional().nullable(),
+  expiresAt: z.string().optional().nullable(),
   inclusions: z.string().optional().nullable(),
   exclusions: z.string().optional().nullable(),
   policies: z.string().optional().nullable(),

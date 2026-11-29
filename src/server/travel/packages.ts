@@ -51,6 +51,7 @@ export interface TravelPackageDto {
   days: TravelDay[];
   amortizationSchedule: TravelInstallment[];
   departures: TravelPackageDeparture[];
+  expiresAt: string | null;
   inclusions: string | null;
   exclusions: string | null;
   policies: string | null;
@@ -160,6 +161,7 @@ export function serializePackage(row: PackageRow): TravelPackageDto {
     days: primaryDays,
     amortizationSchedule: (row.amortizationSchedule ?? []) as TravelInstallment[],
     departures,
+    expiresAt: row.expiresAt ?? null,
     inclusions: row.inclusions,
     exclusions: row.exclusions,
     policies: row.policies,
@@ -199,6 +201,7 @@ export type CreatePackageInput = {
   days?: TravelDay[];
   amortizationSchedule?: TravelInstallment[] | null;
   departures?: TravelPackageDeparture[] | null;
+  expiresAt?: string | null;
   inclusions?: string | null;
   exclusions?: string | null;
   policies?: string | null;
@@ -229,6 +232,7 @@ function sanitizeDeparturesForStorage(
       dep.spots === null || dep.spots === undefined || dep.spots === ("" as unknown)
         ? null
         : Number(dep.spots),
+    bookingDeadline: dep.bookingDeadline ?? null,
     status: dep.status === "closed" ? "closed" : "active",
   }));
 }
@@ -254,6 +258,7 @@ export async function createPackage(
             selectedHotelId: input.selectedHotelId ?? null,
             amortizationSchedule: input.amortizationSchedule ?? [],
             spots: null,
+            bookingDeadline: input.expiresAt ?? null,
             status: "active",
           },
         ]
@@ -292,6 +297,7 @@ export async function createPackage(
       amortizationSchedule:
         firstDep?.amortizationSchedule ?? input.amortizationSchedule ?? [],
       departures: normalizedDepartures,
+      expiresAt: input.expiresAt ?? null,
       inclusions: input.inclusions ?? null,
       exclusions: input.exclusions ?? null,
       policies: input.policies ?? null,
@@ -413,6 +419,7 @@ export async function updatePackage(
             };
           })()
         : {}),
+      ...(patch.expiresAt !== undefined ? { expiresAt: patch.expiresAt } : {}),
       ...(patch.inclusions !== undefined ? { inclusions: patch.inclusions } : {}),
       ...(patch.exclusions !== undefined ? { exclusions: patch.exclusions } : {}),
       ...(patch.policies !== undefined ? { policies: patch.policies } : {}),
@@ -490,6 +497,7 @@ export async function duplicatePackage(
       days: shiftDaysToDeparture({ days: dep.days }),
       totals: undefined,
     })),
+    expiresAt: original.expiresAt,
     inclusions: original.inclusions,
     exclusions: original.exclusions,
     policies: original.policies,

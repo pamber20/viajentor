@@ -1492,6 +1492,7 @@ export const travelPackage = pgTable(
       { id: string; code?: string; dueDate: string; amount: number; status: "pending" | "paid" | "partial" }[]
     >(),
     departures: jsonb("departures").$type<TravelPackageDeparture[]>().notNull().default([]),
+    expiresAt: text("expires_at"),
     inclusions: text("inclusions"),
     exclusions: text("exclusions"),
     policies: text("policies"),

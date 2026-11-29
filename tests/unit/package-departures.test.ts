@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   getActiveFutureDepartures,
   getLowestDepartureAdultPrice,
+  isDepartureExpired,
+  isPackageExpired,
   resolveDepartureForQuote,
   resolvePackageDepartures,
   shiftDaysToDeparture,
@@ -425,6 +427,7 @@ describe("Paquetes con múltiples salidas", () => {
         },
       ],
       inclusions: "Vuelos y hotel",
+      expiresAt: null,
       exclusions: null,
       policies: null,
       status: "active",
@@ -450,5 +453,71 @@ describe("Paquetes con múltiples salidas", () => {
     expect(catalog).not.toContain('departureId: "dep_past"');
     expect(catalog).toContain("Cupos disponibles: 12");
     expect(catalog).toContain("Cupos disponibles: 8");
+  });
+
+  it("aplica fecha de vencimiento inclusiva por salida y por paquete, ocultando vencidos en catálogo y bloqueando cotización", () => {
+    // Regla inclusiva: el mismo día del vencimiento sigue vigente; al día siguiente vence
+    expect(isPackageExpired("2026-11-30", "2026-11-30")).toBe(false);
+    expect(isPackageExpired("2026-11-30", "2026-12-01")).toBe(true);
+    expect(
+      isDepartureExpired({ bookingDeadline: "2026-11-30" }, null, "2026-11-30")
+    ).toBe(false);
+    expect(
+      isDepartureExpired({ bookingDeadline: "2026-11-30" }, null, "2026-12-01")
+    ).toBe(true);
+
+    const dep1ExpiredDeadline: TravelPackageDeparture = {
+      id: "dep_soon",
+      startDate: "2027-05-01",
+      endDate: "2027-05-05",
+      nights: 4,
+      days: [],
+      bookingDeadline: "2026-11-20",
+      status: "active",
+    };
+    const dep2Valid: TravelPackageDeparture = {
+      id: "dep_valid",
+      startDate: "2027-06-01",
+      endDate: "2027-06-05",
+      nights: 4,
+      days: [],
+      bookingDeadline: "2027-05-20",
+      status: "active",
+    };
+
+    const refDate = "2026-11-28";
+    const pkgMulti = {
+      departures: [dep1ExpiredDeadline, dep2Valid],
+      expiresAt: null,
+      status: "active",
+    };
+
+    const activeDeps = getActiveFutureDepartures(
+      resolvePackageDepartures(pkgMulti),
+      refDate,
+      pkgMulti.expiresAt
+    );
+    expect(activeDeps.map((d) => d.id)).toEqual(["dep_valid"]);
+
+    // Salida 1 vencida aunque su startDate sea futura
+    expect(resolveDepartureForQuote(pkgMulti, "dep_soon", refDate)).toEqual({
+      ok: false,
+      reason: "departure_expired",
+    });
+
+    // Salida 2 vigente
+    const okValid = resolveDepartureForQuote(pkgMulti, "dep_valid", refDate);
+    expect(okValid.ok).toBe(true);
+
+    // Paquete con expiresAt vencido bloquea todas las salidas
+    const pkgExpired = {
+      departures: [dep2Valid],
+      expiresAt: "2026-11-25",
+      status: "active",
+    };
+    expect(resolveDepartureForQuote(pkgExpired, "dep_valid", refDate)).toEqual({
+      ok: false,
+      reason: "package_expired",
+    });
   });
 });

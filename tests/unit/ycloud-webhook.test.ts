@@ -135,5 +135,43 @@ describe("YCloud Webhook", () => {
         })
       );
     });
+
+    it("procesa un mensaje entrante con fromUserId (BSUID) sin número telefónico from", async () => {
+      await processYCloudWebhookPayload({
+        id: "evt_bsuid_1",
+        type: "whatsapp.inbound_message.received",
+        createTime: "2026-11-28T17:20:23.294Z",
+        whatsappInboundMessage: {
+          id: "6b0b0d571d06b0345334d61e",
+          fromUserId: "CO.970426362557078",
+          customerProfile: {
+            name: "Fiber Montoya",
+            username: "Fiber.Montoya",
+          },
+          to: "+1234567890",
+          type: "text",
+          text: {
+            body: "Que paquetes turísticos tiene disponible para mayo 2027",
+          },
+        },
+      });
+
+      expect(mockIngestInboundMessage).toHaveBeenCalledTimes(1);
+      expect(mockIngestInboundMessage).toHaveBeenCalledWith(
+        expect.objectContaining({
+          organizationId: "org_ycloud_1",
+          waMessageId: "6b0b0d571d06b0345334d61e",
+          type: "text",
+          text: "Que paquetes turísticos tiene disponible para mayo 2027",
+          identity: expect.objectContaining({
+            identity: "bsuid:CO.970426362557078",
+            channel: "whatsapp",
+            phone: null,
+            waUserId: "CO.970426362557078",
+            profileName: "Fiber Montoya",
+          }),
+        })
+      );
+    });
   });
 });
