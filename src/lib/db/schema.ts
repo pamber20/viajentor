@@ -143,6 +143,8 @@ export const contact = pgTable(
     waIdentity: text("wa_identity").notNull(),
     /** Teléfono como ATRIBUTO opcional (003): falta en contactos BSUID. */
     phone: text("phone"),
+    /** Correo electrónico opcional del contacto (para citas, cotizaciones y vouchers). */
+    email: text("email"),
     /** Business-Scoped User ID si se conoce (003). */
     waUserId: text("wa_user_id"),
     name: text("name").notNull(),
@@ -1648,6 +1650,37 @@ export const travelVoucher = pgTable(
   (t) => [
     index("travel_voucher_org_quote_idx").on(t.organizationId, t.quoteId),
     uniqueIndex("travel_voucher_org_number_uq").on(t.organizationId, t.voucherNumber),
+  ]
+);
+
+/**
+ * Configuración de correo electrónico SMTP por organización.
+ * La contraseña se almacena cifrada en reposo (AES-256-GCM) y nunca se expone al cliente.
+ */
+export const organizationEmailSettings = pgTable(
+  "organization_email_settings",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    fromName: text("from_name").notNull(),
+    fromEmail: text("from_email").notNull(),
+    smtpHost: text("smtp_host").notNull(),
+    smtpPort: integer("smtp_port").notNull().default(587),
+    smtpSecure: boolean("smtp_secure").notNull().default(false),
+    smtpUser: text("smtp_user").notNull(),
+    smtpPassCipher: text("smtp_pass_cipher").notNull(),
+    smtpPassIv: text("smtp_pass_iv").notNull(),
+    smtpPassTag: text("smtp_pass_tag").notNull(),
+    enabled: boolean("enabled").notNull().default(true),
+    sendOnBooking: boolean("send_on_booking").notNull().default(true),
+    verifiedAt: timestamp("verified_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("organization_email_settings_org_uq").on(t.organizationId),
   ]
 );
 

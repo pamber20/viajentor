@@ -42,6 +42,8 @@ const prefixes = {
   travelPayment: "pay",
   travelVoucher: "vch",
   travelPackage: "pkg",
+  // Configuración de correo SMTP por organización
+  emailSettings: "eml",
 } as const;
 
 export type IdKind = keyof typeof prefixes;

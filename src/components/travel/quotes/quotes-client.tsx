@@ -10,6 +10,7 @@ import {
   FileDown,
   FileText,
   Loader2,
+  Mail,
   MapPin,
   Plus,
   Search,
@@ -25,7 +26,8 @@ import type { TravelQuoteDto } from "@/server/travel/quotes";
 import { QuoteBuilder } from "./quote-builder";
 import { QuotePreviewModal } from "./quote-preview";
 import { ConvertQuoteModal } from "./convert-modal";
-import { downloadQuotePdf } from "@/components/travel/pdf";
+import { downloadQuotePdf, generateQuotePdfBase64 } from "@/components/travel/pdf";
+import { SendDocumentEmailModal } from "@/components/travel/send-document-email-modal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 
@@ -58,6 +60,7 @@ export function QuotesClient({
   const [selectedDepartureId, setSelectedDepartureId] = useState<string | null>(departureIdParam);
 
   const [quotes, setQuotes] = useState<TravelQuoteDto[]>([]);
+  const [emailingQuote, setEmailingQuote] = useState<TravelQuoteDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -325,6 +328,16 @@ export function QuotesClient({
                       <Button
                         size="sm"
                         variant="ghost"
+                        onClick={() => setEmailingQuote(q)}
+                        className="h-8 px-2 text-xs text-sky-600 hover:bg-sky-500/10"
+                        title="Enviar cotización por correo"
+                      >
+                        <Mail className="h-3.5 w-3.5 mr-1" />
+                        Correo
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
                         onClick={() => {
                           setEditingQuote(q);
                           setBuilderOpen(true);
@@ -395,6 +408,39 @@ export function QuotesClient({
           }}
         />
       )}
+
+      <SendDocumentEmailModal
+        isOpen={Boolean(emailingQuote)}
+        title={
+          emailingQuote
+            ? `Enviar cotización ${emailingQuote.quoteNumber}`
+            : "Enviar cotización"
+        }
+        subtitle={
+          emailingQuote
+            ? `${emailingQuote.clientName} · ${emailingQuote.destination}`
+            : undefined
+        }
+        defaultEmail={emailingQuote?.clientEmail ?? ""}
+        onClose={() => setEmailingQuote(null)}
+        onSend={async ({ to, message }) => {
+          if (!emailingQuote) return;
+          const { base64, filename } = await generateQuotePdfBase64(emailingQuote);
+          const res = await fetch(`/api/travel/quotes/${emailingQuote.id}/send-email`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ to, message, pdfBase64: base64, filename }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(
+              data.error || data.message || "No se pudo enviar la cotización por correo"
+            );
+          }
+          toast(`Cotización enviada por correo a ${to}`, "success");
+          void fetchQuotes();
+        }}
+      />
 
       {/* ConfirmDialog para eliminar cotización */}
       <ConfirmDialog

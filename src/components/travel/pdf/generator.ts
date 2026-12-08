@@ -202,3 +202,100 @@ export async function downloadVoucherPdf(
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
+
+async function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      const commaIdx = result.indexOf(",");
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error("No se pudo convertir el PDF a base64"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function generateQuotePdfBase64(
+  quote: TravelQuoteDto,
+  agencyOverride?: Partial<PdfAgencyInfo>,
+  payments?: TravelPaymentDto[]
+): Promise<{ base64: string; filename: string }> {
+  const { pdf } = await import("@react-pdf/renderer");
+  const { QuotePDF } = await import("./quote-pdf");
+
+  const baseAgency = agencyOverride
+    ? resolvePdfAgencyInfo(agencyOverride)
+    : await fetchCurrentAgencyInfo();
+
+  let logoUrl = typeof baseAgency.logoUrl === "string" ? baseAgency.logoUrl : "";
+  if (logoUrl && !logoUrl.startsWith("data:")) {
+    try {
+      logoUrl = await getBase64ImageFromUrl(logoUrl);
+    } catch {
+      logoUrl = "";
+    }
+  }
+
+  const finalAgency: PdfAgencyInfo = {
+    ...baseAgency,
+    logoUrl: logoUrl || undefined,
+    advisorName: quote.advisorName || baseAgency.advisorName,
+  };
+
+  const filename = quote.isBooking
+    ? `Reserva_${quote.bookingNumber || quote.quoteNumber || "Viaje"}.pdf`
+    : `Cotizacion_${quote.quoteNumber || "Viaje"}.pdf`;
+
+  const blob = await pdf(
+    React.createElement(QuotePDF, {
+      quote,
+      agency: finalAgency,
+      currentUser: quote.advisorName || finalAgency.advisorName,
+      payments,
+    }) as any
+  ).toBlob();
+
+  const base64 = await blobToBase64(blob);
+  return { base64, filename };
+}
+
+export async function generateVoucherPdfBase64(
+  voucher: TravelVoucherDto | any,
+  agencyOverride?: Partial<PdfAgencyInfo>,
+  mode: "full" | "hotel" | "flight" | "transfers" | "activities" = "full"
+): Promise<{ base64: string; filename: string }> {
+  const { pdf } = await import("@react-pdf/renderer");
+  const { VoucherPDF } = await import("./voucher-pdf");
+
+  const baseAgency = agencyOverride
+    ? resolvePdfAgencyInfo(agencyOverride)
+    : await fetchCurrentAgencyInfo();
+
+  let logoUrl = typeof baseAgency.logoUrl === "string" ? baseAgency.logoUrl : "";
+  if (logoUrl && !logoUrl.startsWith("data:")) {
+    try {
+      logoUrl = await getBase64ImageFromUrl(logoUrl);
+    } catch {
+      logoUrl = "";
+    }
+  }
+
+  const finalAgency: PdfAgencyInfo = {
+    ...baseAgency,
+    logoUrl: logoUrl || undefined,
+  };
+
+  const filename = `Voucher_${voucher.voucherNumber || "Turistico"}.pdf`;
+
+  const blob = await pdf(
+    React.createElement(VoucherPDF, {
+      voucher,
+      agency: finalAgency,
+      mode,
+    }) as any
+  ).toBlob();
+
+  const base64 = await blobToBase64(blob);
+  return { base64, filename };
+}

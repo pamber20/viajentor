@@ -12,6 +12,7 @@ import {
   MapPin,
   ShieldCheck,
   FileDown,
+  Mail,
   MessageCircle,
   ExternalLink,
   Calendar,
@@ -29,7 +30,11 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/travel/pricing";
-import { downloadVoucherPdf } from "@/components/travel/pdf/generator";
+import {
+  downloadVoucherPdf,
+  generateVoucherPdfBase64,
+} from "@/components/travel/pdf/generator";
+import { SendDocumentEmailModal } from "@/components/travel/send-document-email-modal";
 import { VoucherEditorPanel } from "@/components/travel/trips/voucher-editor-panel";
 import type { TravelQuoteDto } from "@/server/travel/quotes";
 import type { TravelPaymentDto, TravelVoucherDto, VoucherListItemDto } from "@/server/travel/trips";
@@ -41,6 +46,7 @@ export function VouchersClient() {
 
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<VoucherListItemDto[]>([]);
+  const [emailingVoucherItem, setEmailingVoucherItem] = useState<VoucherListItemDto | null>(null);
   const [metrics, setMetrics] = useState({
     totalIssued: 0,
     upcomingTravel: 0,
@@ -596,6 +602,18 @@ export function VouchersClient() {
                       <MessageCircle className="h-4 w-4" />
                     </button>
 
+                    {/* Botón Enviar por Correo */}
+                    {item.hasVoucher && (
+                      <button
+                        type="button"
+                        onClick={() => setEmailingVoucherItem(item)}
+                        title="Enviar voucher por correo electrónico"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-sm border bg-card text-sky-600 hover:bg-sky-50 hover:text-sky-700 transition-colors"
+                      >
+                        <Mail className="h-4 w-4" />
+                      </button>
+                    )}
+
                     {/* Menú Desplegable de Descarga PDF */}
                     {item.hasVoucher && (
                       <div className="relative">
@@ -705,6 +723,45 @@ export function VouchersClient() {
           </div>
         )}
       </div>
+
+      <SendDocumentEmailModal
+        isOpen={Boolean(emailingVoucherItem)}
+        title={
+          emailingVoucherItem?.voucher
+            ? `Enviar voucher ${emailingVoucherItem.voucher.voucherNumber}`
+            : "Enviar voucher"
+        }
+        subtitle={
+          emailingVoucherItem
+            ? `${emailingVoucherItem.clientName} · ${emailingVoucherItem.destination}`
+            : undefined
+        }
+        defaultEmail={emailingVoucherItem?.voucher?.travelers?.[0]?.email ?? ""}
+        onClose={() => setEmailingVoucherItem(null)}
+        onSend={async ({ to, message }) => {
+          if (!emailingVoucherItem?.voucher) return;
+          const { base64, filename } = await generateVoucherPdfBase64(
+            emailingVoucherItem.voucher,
+            undefined,
+            "full"
+          );
+          const res = await fetch(
+            `/api/travel/vouchers/${emailingVoucherItem.quoteId}/send-email`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ to, message, pdfBase64: base64, filename }),
+            }
+          );
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(
+              data.error || data.message || "No se pudo enviar el voucher por correo"
+            );
+          }
+          toast(`Voucher enviado por correo a ${to}`, "success");
+        }}
+      />
     </div>
   );
 }

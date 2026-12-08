@@ -23,6 +23,60 @@ import {
 } from "@/server/agenda/connectors";
 import { ConnectorError } from "@/server/agenda/connectors/types";
 import { moveLeadToStage } from "@/server/leads/stage-history";
+import { getEmailSettings } from "@/server/email/settings";
+import { sendOrganizationEmail } from "@/server/email/smtp";
+import { buildBookingEmailTemplate } from "@/server/email/templates";
+
+async function notifyBookingByEmail(params: {
+  organizationId: string;
+  contactId: string | null;
+  scheduledAtLabel: string;
+  durationMinutes: number;
+  meetingLink?: string | null;
+  isTest: boolean;
+  rescheduled?: boolean;
+}): Promise<void> {
+  if (params.isTest || !params.contactId) return;
+  try {
+    const emailSettings = await getEmailSettings(params.organizationId);
+    if (!emailSettings || !emailSettings.enabled || !emailSettings.sendOnBooking) {
+      return;
+    }
+    const db = getDb();
+    const [contact] = await db
+      .select({ name: schema.contact.name, email: schema.contact.email })
+      .from(schema.contact)
+      .where(
+        scoped(
+          schema.contact.organizationId,
+          params.organizationId,
+          eq(schema.contact.id, params.contactId)
+        )
+      )
+      .limit(1);
+
+    const to = contact?.email?.trim();
+    if (!to) return;
+
+    const tpl = buildBookingEmailTemplate({
+      organizationName: emailSettings.fromName,
+      clientName: contact?.name || "Cliente",
+      scheduledAtLabel: params.scheduledAtLabel,
+      durationMinutes: params.durationMinutes,
+      meetingLink: params.meetingLink,
+      rescheduled: params.rescheduled,
+    });
+
+    await sendOrganizationEmail(params.organizationId, {
+      to,
+      subject: tpl.subject,
+      html: tpl.html,
+      text: tpl.text,
+    });
+  } catch (err) {
+    console.warn("[agenda] error enviando correo de confirmación de cita:", err);
+  }
+}
 import { publish } from "@/server/events/bus";
 
 /**
@@ -236,6 +290,17 @@ export async function createSessionBooking(input: {
     console.warn(`[agenda] avance de etapa falló: ${err}`);
   });
 
+  const bookingLabel = labelInTz(slot.startUtc, settings.timezone);
+  void notifyBookingByEmail({
+    organizationId: input.organizationId,
+    contactId: delivered.contactId,
+    scheduledAtLabel: bookingLabel,
+    durationMinutes: delivered.durationMinutes,
+    meetingLink: delivered.meetingLink,
+    isTest: delivered.isTest,
+    rescheduled: false,
+  });
+
   publish(input.organizationId, {
     type: "booking.updated",
     data: { bookingId: delivered.id },
@@ -245,7 +310,7 @@ export async function createSessionBooking(input: {
     booking: delivered,
     meetingLink: delivered.meetingLink,
     linkPending: delivered.linkPending,
-    label: labelInTz(slot.startUtc, settings.timezone),
+    label: bookingLabel,
   };
 }
 
@@ -335,6 +400,17 @@ export async function rescheduleBooking(input: {
     });
   });
 
+  const rescheduledLabel = labelInTz(slot.startUtc, settings.timezone);
+  void notifyBookingByEmail({
+    organizationId: input.organizationId,
+    contactId: next.contactId,
+    scheduledAtLabel: rescheduledLabel,
+    durationMinutes: next.durationMinutes,
+    meetingLink: next.meetingLink,
+    isTest: next.isTest,
+    rescheduled: true,
+  });
+
   publish(input.organizationId, {
     type: "booking.updated",
     data: { bookingId: next.id },
@@ -343,7 +419,7 @@ export async function rescheduleBooking(input: {
     booking: next,
     meetingLink: next.meetingLink,
     linkPending: next.linkPending,
-    label: labelInTz(slot.startUtc, settings.timezone),
+    label: rescheduledLabel,
   };
 }
 

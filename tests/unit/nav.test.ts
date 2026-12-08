@@ -108,7 +108,7 @@ describe("ajustes en tres secciones", () => {
     expect(links(sections)).toEqual({
       Canales: ["WhatsApp"],
       Agente: ["IA"],
-      Negocio: ["Marca", "Plantillas", "Equipo"],
+      Negocio: ["Marca", "Plantillas", "Correo", "Equipo"],
     });
   });
 
@@ -117,7 +117,7 @@ describe("ajustes en tres secciones", () => {
     expect(links(settingsSections({ messenger: true }))).toEqual({
       Canales: ["Estado", "WhatsApp", "Messenger"],
       Agente: ["IA"],
-      Negocio: ["Marca", "Plantillas", "Equipo"],
+      Negocio: ["Marca", "Plantillas", "Correo", "Equipo"],
     });
     expect(links(settingsSections({ instagram: true })).Canales).toEqual([
       "Estado",
@@ -130,12 +130,12 @@ describe("ajustes en tres secciones", () => {
     expect(links(settingsSections({ agenda: true }))).toEqual({
       Canales: ["WhatsApp"],
       Agente: ["IA", "Agenda"],
-      Negocio: ["Marca", "Plantillas", "Equipo"],
+      Negocio: ["Marca", "Plantillas", "Correo", "Equipo"],
     });
     expect(links(settingsSections({ atribucion: true }))).toEqual({
       Canales: ["WhatsApp"],
       Agente: ["IA"],
-      Negocio: ["Marca", "Plantillas", "Equipo", "Anuncios"],
+      Negocio: ["Marca", "Plantillas", "Correo", "Equipo", "Anuncios"],
     });
   });
 
@@ -161,6 +161,7 @@ describe("ajustes en tres secciones", () => {
         "/settings/calendar",
         "/settings/branding",
         "/settings/templates",
+        "/settings/email",
         "/settings/team",
         "/settings/ads",
       ].sort()
