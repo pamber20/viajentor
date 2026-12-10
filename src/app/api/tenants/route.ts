@@ -42,6 +42,9 @@ const createTenantSchema = z.object({
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)
     .optional(),
+  enabledChannels: z
+    .array(z.enum(["whatsapp", "instagram", "messenger", "tiktok"]))
+    .optional(),
 });
 
 /**
@@ -106,6 +109,7 @@ export const POST = withAuth(async (session, req: Request) => {
     contactPhone: body.data.contactPhone ?? null,
     notes: body.data.notes ?? null,
     accentColor: body.data.accentColor,
+    enabledChannels: body.data.enabledChannels,
   });
 
   return Response.json(

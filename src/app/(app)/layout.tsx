@@ -13,7 +13,7 @@ import { accentCssVariables } from "@/lib/branding";
 import { AppShell } from "@/components/app-shell";
 import { resolveCommit } from "@/lib/version";
 import { agendaEnabled } from "@/server/agenda/flag";
-import { enabledChannels } from "@/server/channels/enabled";
+import { enabledChannelsForOrg } from "@/server/channels/enabled";
 import { navKicker } from "@/lib/channels";
 import { avisoIaDe } from "@/server/ai/aviso";
 import { AvisoIaBanner } from "@/components/avisos/aviso-ia";
@@ -73,6 +73,8 @@ export default async function AppLayout({
     (await cookies()).get(THEME_COOKIE)?.value
   );
 
+  const orgChannels = await enabledChannelsForOrg(session.organizationId);
+
   return (
     <>
       <style
@@ -91,7 +93,7 @@ export default async function AppLayout({
         theme={theme}
         commit={resolveCommit()}
         agenda={agendaEnabled()}
-        kicker={navKicker([...enabledChannels()])}
+        kicker={navKicker([...orgChannels])}
         aviso={<AvisoIaBanner aviso={aviso} />}
       >
         {children}

@@ -2,7 +2,7 @@ import { eq, max } from "drizzle-orm";
 import { CHANNEL_ORDER, type Channel } from "@/lib/channels";
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
-import { enabledChannels } from "@/server/channels/enabled";
+import { enabledChannelsForOrg } from "@/server/channels/enabled";
 import { getInstagramCredentialsByOrg } from "@/server/instagram/credentials";
 import { getMessengerCredentialsByOrg } from "@/server/messenger/credentials";
 import { getCredentialsByOrg } from "@/server/whatsapp/credentials";
@@ -109,7 +109,7 @@ function saludDe(conn: ZernioConnection, lectura: Lectura): ChannelStatus["healt
 }
 
 export async function channelsStatus(organizationId: string): Promise<ChannelStatus[]> {
-  const encendidos = enabledChannels();
+  const encendidos = await enabledChannelsForOrg(organizationId);
   const [ultimos, wa, ycloud, ig, fb, zernio] = await Promise.all([
     lastInboundByChannel(organizationId),
     getCredentialsByOrg(organizationId),

@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { Channel } from "@/lib/channels";
 import {
   DEFAULT_PLAN_SEATS,
   PLAN_LABELS,
@@ -53,6 +54,7 @@ export default function TenantsPage() {
   const [ownerPassword, setOwnerPassword] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [accentColor, setAccentColor] = useState("#0d5bff");
+  const [createChannels, setCreateChannels] = useState<Channel[]>(["whatsapp"]);
   const [notes, setNotes] = useState("");
   const [createError, setCreateError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -66,7 +68,13 @@ export default function TenantsPage() {
   const [editEmail, setEditEmail] = useState("");
   const [editNotes, setEditNotes] = useState("");
   const [editAccentColor, setEditAccentColor] = useState("#0d5bff");
+  const [editChannels, setEditChannels] = useState<Channel[]>(["whatsapp"]);
   const [savingEdit, setSavingEdit] = useState(false);
+
+  function toggleChannelInList(list: Channel[], ch: Channel): Channel[] {
+    if (ch === "whatsapp") return list;
+    return list.includes(ch) ? list.filter((c) => c !== ch) : [...list, ch];
+  }
 
   const loadTenants = useCallback(async () => {
     setLoading(true);
@@ -153,6 +161,7 @@ export default function TenantsPage() {
           contactPhone: contactPhone || undefined,
           notes: notes || undefined,
           accentColor,
+          enabledChannels: createChannels,
         }),
       });
       const json = (await res.json()) as { error?: { message?: string } };
@@ -167,6 +176,7 @@ export default function TenantsPage() {
       setOwnerPassword("");
       setContactPhone("");
       setNotes("");
+      setCreateChannels(["whatsapp"]);
       await loadTenants();
       router.refresh();
     } finally {
@@ -183,6 +193,11 @@ export default function TenantsPage() {
     setEditEmail(t.tenant.contactEmail ?? t.owner?.email ?? "");
     setEditNotes(t.tenant.notes ?? "");
     setEditAccentColor(t.branding?.accent ?? "#0d5bff");
+    setEditChannels(
+      t.tenant.enabledChannels && t.tenant.enabledChannels.length > 0
+        ? t.tenant.enabledChannels
+        : ["whatsapp"]
+    );
   }
 
   async function handleSaveEdit(e: React.FormEvent) {
@@ -201,6 +216,7 @@ export default function TenantsPage() {
           contactEmail: editEmail || "",
           notes: editNotes || null,
           accentColor: editAccentColor,
+          enabledChannels: editChannels,
         }),
       });
       if (res.ok) {
@@ -708,6 +724,56 @@ export default function TenantsPage() {
                 </div>
               </div>
 
+              <div className="rounded-lg border border-border/80 bg-muted/20 p-3.5 space-y-2.5">
+                <p className="text-xs font-semibold text-foreground">
+                  Canales habilitados para esta organización
+                </p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+                  <label className="inline-flex items-center gap-2 text-muted-foreground cursor-not-allowed">
+                    <input
+                      type="checkbox"
+                      checked
+                      disabled
+                      className="h-3.5 w-3.5 rounded border-border accent-brand"
+                    />
+                    <span>WhatsApp (siempre activo)</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-foreground cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={createChannels.includes("instagram")}
+                      onChange={() =>
+                        setCreateChannels((prev) => toggleChannelInList(prev, "instagram"))
+                      }
+                      className="h-3.5 w-3.5 rounded border-border accent-brand"
+                    />
+                    <span>Instagram</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-foreground cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={createChannels.includes("messenger")}
+                      onChange={() =>
+                        setCreateChannels((prev) => toggleChannelInList(prev, "messenger"))
+                      }
+                      className="h-3.5 w-3.5 rounded border-border accent-brand"
+                    />
+                    <span>Facebook / Messenger</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-foreground cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={createChannels.includes("tiktok")}
+                      onChange={() =>
+                        setCreateChannels((prev) => toggleChannelInList(prev, "tiktok"))
+                      }
+                      className="h-3.5 w-3.5 rounded border-border accent-brand"
+                    />
+                    <span>TikTok</span>
+                  </label>
+                </div>
+              </div>
+
               {createError && (
                 <p className="text-xs font-medium text-danger-text">{createError}</p>
               )}
@@ -833,6 +899,56 @@ export default function TenantsPage() {
                     onChange={(e) => setEditAccentColor(e.target.value)}
                     className="font-mono"
                   />
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-border/80 bg-muted/20 p-3.5 space-y-2.5">
+                <p className="text-xs font-semibold text-foreground">
+                  Canales habilitados para esta organización
+                </p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+                  <label className="inline-flex items-center gap-2 text-muted-foreground cursor-not-allowed">
+                    <input
+                      type="checkbox"
+                      checked
+                      disabled
+                      className="h-3.5 w-3.5 rounded border-border accent-brand"
+                    />
+                    <span>WhatsApp (siempre activo)</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-foreground cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editChannels.includes("instagram")}
+                      onChange={() =>
+                        setEditChannels((prev) => toggleChannelInList(prev, "instagram"))
+                      }
+                      className="h-3.5 w-3.5 rounded border-border accent-brand"
+                    />
+                    <span>Instagram</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-foreground cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editChannels.includes("messenger")}
+                      onChange={() =>
+                        setEditChannels((prev) => toggleChannelInList(prev, "messenger"))
+                      }
+                      className="h-3.5 w-3.5 rounded border-border accent-brand"
+                    />
+                    <span>Facebook / Messenger</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-foreground cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editChannels.includes("tiktok")}
+                      onChange={() =>
+                        setEditChannels((prev) => toggleChannelInList(prev, "tiktok"))
+                      }
+                      className="h-3.5 w-3.5 rounded border-border accent-brand"
+                    />
+                    <span>TikTok</span>
+                  </label>
                 </div>
               </div>
 

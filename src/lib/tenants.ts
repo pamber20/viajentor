@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CHANNEL_ORDER, isChannel, type Channel } from "@/lib/channels";
 
 export const TENANT_PLANS = ["starter", "pro", "enterprise"] as const;
 export type TenantPlan = (typeof TENANT_PLANS)[number];
@@ -26,6 +27,9 @@ export const tenantConfigSchema = z.object({
   contactPhone: z.string().trim().max(40).optional(),
   notes: z.string().trim().max(1000).optional(),
   customDomain: z.string().trim().max(120).optional(),
+  enabledChannels: z
+    .array(z.enum(["whatsapp", "instagram", "messenger", "tiktok"]))
+    .optional(),
 });
 
 export type TenantConfig = {
@@ -36,6 +40,8 @@ export type TenantConfig = {
   contactPhone: string | null;
   notes: string | null;
   customDomain: string | null;
+  /** `null` = no configurado explícitamente (hereda la variable global CHANNELS). */
+  enabledChannels: Channel[] | null;
 };
 
 export const DEFAULT_TENANT_CONFIG: TenantConfig = {
@@ -46,7 +52,20 @@ export const DEFAULT_TENANT_CONFIG: TenantConfig = {
   contactPhone: null,
   notes: null,
   customDomain: null,
+  enabledChannels: null,
 };
+
+export function normalizeEnabledChannels(raw: unknown): Channel[] | null {
+  if (!Array.isArray(raw)) return null;
+  const set = new Set<Channel>(["whatsapp"]);
+  for (const item of raw) {
+    if (typeof item === "string") {
+      const normalized = item.trim().toLowerCase();
+      if (isChannel(normalized)) set.add(normalized);
+    }
+  }
+  return CHANNEL_ORDER.filter((c) => set.has(c));
+}
 
 export function parseOrgMetadataObject(
   metadata: string | null | undefined
@@ -95,6 +114,7 @@ export function normalizeTenantConfig(
     contactPhone: cleanStr(raw.contactPhone),
     notes: cleanStr(raw.notes),
     customDomain: cleanStr(raw.customDomain),
+    enabledChannels: normalizeEnabledChannels(raw.enabledChannels),
   };
 }
 

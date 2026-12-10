@@ -4,7 +4,7 @@ import { isPayloadSizeValid, isValidSignature, isValidWebhookToken } from "@/ser
 import { processMetaInstagramPayload } from "@/server/instagram/ingest";
 import {
   channelDisabledResponse,
-  isChannelEnabled,
+  isChannelEnabledInAnyOrg,
 } from "@/server/channels/enabled";
 import { zernioSignatureFrom } from "@/server/zernio";
 import { isAuthenticZernioDelivery, processZernioPayload } from "@/server/zernio/dispatch";
@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ webhookToken: string }> };
 
 export async function GET(req: Request, { params }: Params) {
-  if (!isChannelEnabled("instagram")) return channelDisabledResponse();
+  if (!(await isChannelEnabledInAnyOrg("instagram"))) return channelDisabledResponse();
   const { webhookToken } = await params;
   const env = getEnv();
   if (!isValidWebhookToken(webhookToken, env.META_WEBHOOK_VERIFY_TOKEN)) {
@@ -43,7 +43,7 @@ export async function GET(req: Request, { params }: Params) {
 }
 
 export async function POST(req: Request, { params }: Params) {
-  if (!isChannelEnabled("instagram")) return channelDisabledResponse();
+  if (!(await isChannelEnabledInAnyOrg("instagram"))) return channelDisabledResponse();
   const { webhookToken } = await params;
   const env = getEnv();
   if (!isValidWebhookToken(webhookToken, env.META_WEBHOOK_VERIFY_TOKEN)) {

@@ -3,7 +3,7 @@ import { getEnv } from "@/lib/env";
 import { isPayloadSizeValid, isValidWebhookToken } from "@/server/inbox/webhook";
 import {
   channelDisabledResponse,
-  isChannelEnabled,
+  isChannelEnabledInAnyOrg,
 } from "@/server/channels/enabled";
 import { zernioSignatureFrom } from "@/server/zernio";
 import { isAuthenticZernioDelivery, processZernioPayload } from "@/server/zernio/dispatch";
@@ -26,7 +26,7 @@ type Params = { params: Promise<{ webhookToken: string }> };
 
 /** Zernio no hace handshake; esto sirve para comprobar la URL a mano. */
 export async function GET(_req: Request, { params }: Params) {
-  if (!isChannelEnabled("tiktok")) return channelDisabledResponse();
+  if (!(await isChannelEnabledInAnyOrg("tiktok"))) return channelDisabledResponse();
   const { webhookToken } = await params;
   if (!isValidWebhookToken(webhookToken, getEnv().META_WEBHOOK_VERIFY_TOKEN)) {
     return new Response(null, { status: 404 });
@@ -35,7 +35,7 @@ export async function GET(_req: Request, { params }: Params) {
 }
 
 export async function POST(req: Request, { params }: Params) {
-  if (!isChannelEnabled("tiktok")) return channelDisabledResponse();
+  if (!(await isChannelEnabledInAnyOrg("tiktok"))) return channelDisabledResponse();
   const { webhookToken } = await params;
   if (!isValidWebhookToken(webhookToken, getEnv().META_WEBHOOK_VERIFY_TOKEN)) {
     return new Response(null, { status: 404 });

@@ -1,5 +1,8 @@
+import { eq } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 import { isChannel, type Channel } from "@/lib/channels";
+import { extractTenantConfig } from "@/lib/tenants";
 
 /**
  * 014 — Qué canales están encendidos en esta instancia.
@@ -39,6 +42,67 @@ export function enabledChannels(): Set<Channel> {
 
 export function isChannelEnabled(channel: Channel): boolean {
   return enabledChannels().has(channel);
+}
+
+/**
+ * Resuelve los canales habilitados para una organización específica.
+ * Si la organización tiene `tenant.enabledChannels` configurado en `metadata`,
+ * prevalece sobre `CHANNELS` (garantizando siempre `whatsapp`).
+ * Si no está configurado (organizaciones previas), hereda `enabledChannels()`.
+ */
+export async function enabledChannelsForOrg(
+  organizationId: string
+): Promise<Set<Channel>> {
+  try {
+    const db = getDb();
+    const [row] = await db
+      .select({ metadata: schema.organization.metadata })
+      .from(schema.organization)
+      .where(eq(schema.organization.id, organizationId))
+      .limit(1);
+
+    const tenant = extractTenantConfig(row?.metadata);
+    if (tenant.enabledChannels !== null) {
+      return new Set<Channel>([ALWAYS_ON, ...tenant.enabledChannels]);
+    }
+  } catch {
+    // Fallback seguro si no hay DB disponible en algún test unitario aislado
+  }
+  return enabledChannels();
+}
+
+export async function isChannelEnabledForOrg(
+  organizationId: string,
+  channel: Channel
+): Promise<boolean> {
+  if (channel === ALWAYS_ON) return true;
+  const set = await enabledChannelsForOrg(organizationId);
+  return set.has(channel);
+}
+
+/**
+ * Para endpoints públicos de webhook compartidos entre organizaciones:
+ * permite el paso si el canal está encendido globalmente o si al menos una
+ * organización lo tiene habilitado en su configuración `tenant.enabledChannels`.
+ */
+export async function isChannelEnabledInAnyOrg(channel: Channel): Promise<boolean> {
+  if (channel === ALWAYS_ON) return true;
+  if (isChannelEnabled(channel)) return true;
+  try {
+    const db = getDb();
+    const rows = await db
+      .select({ metadata: schema.organization.metadata })
+      .from(schema.organization);
+    for (const row of rows) {
+      const tenant = extractTenantConfig(row.metadata);
+      if (tenant.enabledChannels?.includes(channel)) {
+        return true;
+      }
+    }
+  } catch {
+    // Sin DB disponible (tests unitarios aislados)
+  }
+  return false;
 }
 
 /**

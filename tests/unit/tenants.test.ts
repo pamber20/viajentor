@@ -19,6 +19,7 @@ describe("Multi-Tenant Viajentor 2.0 (tenants)", () => {
       contactPhone: null,
       notes: null,
       customDomain: null,
+      enabledChannels: null,
     });
   });
 

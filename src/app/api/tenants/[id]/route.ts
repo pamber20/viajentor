@@ -18,6 +18,9 @@ const updateSchema = z.object({
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)
     .optional(),
+  enabledChannels: z
+    .array(z.enum(["whatsapp", "instagram", "messenger", "tiktok"]))
+    .optional(),
 });
 
 type Params = { params: Promise<{ id: string }> };

@@ -4,7 +4,7 @@ import { getDb, schema } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 import { MetaApiError } from "@/lib/meta/client";
 import { CHANNEL_ORDER } from "@/lib/channels";
-import { isChannelEnabled } from "@/server/channels/enabled";
+import { enabledChannelsForOrg } from "@/server/channels/enabled";
 import {
   getInstagramCredentialsByAccountRef,
   getInstagramCredentialsByOrg,
@@ -123,8 +123,9 @@ function comun(c: {
 export async function zernioConnectionsOfOrg(
   organizationId: string
 ): Promise<ZernioConnection[]> {
+  const orgChannels = await enabledChannelsForOrg(organizationId);
   const found = await Promise.all(
-    ZERNIO_CHANNELS.filter((c) => isChannelEnabled(c)).map((c) => byOrg(c, organizationId))
+    ZERNIO_CHANNELS.filter((c) => orgChannels.has(c)).map((c) => byOrg(c, organizationId))
   );
   return found.filter((c): c is ZernioConnection => c !== null);
 }
@@ -270,7 +271,8 @@ export async function ensureWebhookForOrg(
 
   const segment = webhookVerifyToken();
   const name = `vocero-${new URL(env.APP_BASE_URL).host}`;
-  const acceptableUrls = ZERNIO_CHANNELS.filter((c) => isChannelEnabled(c)).map((c) =>
+  const orgChannels = await enabledChannelsForOrg(organizationId);
+  const acceptableUrls = ZERNIO_CHANNELS.filter((c) => orgChannels.has(c)).map((c) =>
     webhookUrl(WEBHOOK_PATH[c])
   );
 

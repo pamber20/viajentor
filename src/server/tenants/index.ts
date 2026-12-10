@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
+import type { Channel } from "@/lib/channels";
 import {
   DEFAULT_BRANDING,
   extractBranding,
@@ -108,6 +109,7 @@ export type ProvisionOrganizationInput = {
   notes?: string | null;
   customDomain?: string | null;
   accentColor?: string;
+  enabledChannels?: Channel[];
 };
 
 /**
@@ -137,6 +139,7 @@ export async function provisionOrganization(
     contactPhone: input.contactPhone ?? null,
     notes: input.notes ?? null,
     customDomain: input.customDomain ?? null,
+    enabledChannels: input.enabledChannels ?? ["whatsapp"],
   });
 
   const branding = normalizeBranding({
@@ -343,6 +346,7 @@ export type UpdateTenantInput = {
   notes?: string | null;
   customDomain?: string | null;
   accentColor?: string;
+  enabledChannels?: Channel[];
 };
 
 export async function updateTenant(
@@ -379,6 +383,9 @@ export async function updateTenant(
     ...(patch.notes !== undefined ? { notes: patch.notes } : {}),
     ...(patch.customDomain !== undefined
       ? { customDomain: patch.customDomain }
+      : {}),
+    ...(patch.enabledChannels !== undefined
+      ? { enabledChannels: patch.enabledChannels }
       : {}),
     status: nextStatus,
   });

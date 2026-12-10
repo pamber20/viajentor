@@ -38,7 +38,10 @@ vi.mock("@/lib/auth/session", () => ({
   requireSession: async () => ({ userId: "usr_1", organizationId: "org_a", role: "owner" }),
   getSessionOrNull: async () => ({ userId: "usr_1", organizationId: "org_a", role: "owner" }),
 }));
-vi.mock("@/server/channels/enabled", () => ({ isChannelEnabled: () => false }));
+vi.mock("@/server/channels/enabled", () => ({
+  isChannelEnabled: () => false,
+  enabledChannelsForOrg: async () => new Set(["whatsapp"]),
+}));
 vi.mock("@/server/whatsapp/credentials", () => ({
   desconectarCanal: disconnect,
   getCredentialsByOrg: async () => creds.current,

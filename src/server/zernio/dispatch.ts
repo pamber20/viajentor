@@ -1,4 +1,4 @@
-import { isChannelEnabled } from "@/server/channels/enabled";
+import { isChannelEnabledForOrg, isChannelEnabledInAnyOrg } from "@/server/channels/enabled";
 import { processZernioEvent } from "@/server/instagram/ingest";
 import { processZernioMessengerEvent } from "@/server/messenger/ingest";
 import { processZernioTiktokEvent, zernioPlatform } from "@/server/tiktok/ingest";
@@ -95,9 +95,17 @@ export async function processZernioPayload(payload: unknown): Promise<void> {
   const channel = zernioTargetChannel(payload);
   if (!channel) return; // otra plataforma conectada a la misma llave: no es nuestra
 
-  if (!isChannelEnabled(channel)) {
+  if (!(await isChannelEnabledInAnyOrg(channel))) {
     console.warn(
       `[zernio] evento de ${channel} con el canal apagado en esta instancia: descartado`
+    );
+    return;
+  }
+
+  const found = await findZernioConnection(channel, (payload as ZernioEvent).account);
+  if (found && !(await isChannelEnabledForOrg(found.connection.organizationId, channel))) {
+    console.warn(
+      `[zernio] evento de ${channel} para organización ${found.connection.organizationId} con el canal apagado: descartado`
     );
     return;
   }
