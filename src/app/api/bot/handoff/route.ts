@@ -4,6 +4,7 @@ import { getDb, schema } from "@/lib/db";
 import { apiError, parseBody } from "@/lib/api";
 import { requireBotKey, resolveInstanceOrg } from "@/server/bot/auth";
 import { publish } from "@/server/events/bus";
+import { notifyEscalationByEmail } from "@/server/email/escalation";
 import { toHandoffReason } from "@/server/bot/handoff";
 
 export const dynamic = "force-dynamic";
@@ -55,18 +56,24 @@ export async function POST(req: Request) {
   if (!conv) return apiError(404, "not_found", "Conversación no encontrada");
 
   if (!conv.handoffAt) {
+    const reason = toHandoffReason(body.data.reason);
     await db
       .update(schema.conversation)
       .set({
         aiEnabled: false,
         handoffAt: new Date(),
-        handoffReason: toHandoffReason(body.data.reason),
+        handoffReason: reason,
         updatedAt: new Date(),
       })
       .where(eq(schema.conversation.id, conv.id));
     publish(organizationId, {
       type: "conversation.updated",
       data: { conversation: { id: conv.id } },
+    });
+    await notifyEscalationByEmail({
+      organizationId,
+      conversationId: conv.id,
+      reason,
     });
   }
   return Response.json({ ok: true });

@@ -27,6 +27,7 @@ export const PUT = withConfigAuth(async (session, req: Request) => {
       smtpPass: body.data.smtpPass ?? "",
       enabled: body.data.enabled ?? true,
       sendOnBooking: body.data.sendOnBooking ?? true,
+      notifyOnEscalation: body.data.notifyOnEscalation ?? true,
     });
     return Response.json({ settings });
   } catch (err) {

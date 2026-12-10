@@ -18,6 +18,7 @@ export const emailSettingsInputSchema = z.object({
   smtpPass: z.string().optional().default(""),
   enabled: z.boolean().default(true),
   sendOnBooking: z.boolean().default(true),
+  notifyOnEscalation: z.boolean().default(true),
 });
 
 export type EmailSettingsInput = z.infer<typeof emailSettingsInputSchema>;
@@ -34,6 +35,7 @@ export type OrganizationEmailSettingsPublic = {
   hasPassword: boolean;
   enabled: boolean;
   sendOnBooking: boolean;
+  notifyOnEscalation: boolean;
   verifiedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -58,6 +60,7 @@ function toPublic(row: Row): OrganizationEmailSettingsPublic {
     hasPassword: Boolean(row.smtpPassCipher),
     enabled: row.enabled,
     sendOnBooking: row.sendOnBooking,
+    notifyOnEscalation: row.notifyOnEscalation,
     verifiedAt: row.verifiedAt ? row.verifiedAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -150,6 +153,7 @@ export async function upsertEmailSettings(
         smtpPassTag: encrypted.tag,
         enabled: input.enabled,
         sendOnBooking: input.sendOnBooking,
+        notifyOnEscalation: input.notifyOnEscalation,
         ...(connectionChanged ? { verifiedAt: null } : {}),
         updatedAt: now,
       })
@@ -176,6 +180,7 @@ export async function upsertEmailSettings(
       smtpPassTag: encrypted.tag,
       enabled: input.enabled,
       sendOnBooking: input.sendOnBooking,
+      notifyOnEscalation: input.notifyOnEscalation,
       verifiedAt: null,
       createdAt: now,
       updatedAt: now,

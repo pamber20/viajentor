@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emailSettingsInputSchema } from "@/server/email/settings";
 import {
   buildBookingEmailTemplate,
+  buildEscalationEmailTemplate,
   buildQuoteEmailTemplate,
   buildTestEmailTemplate,
   buildVoucherEmailTemplate,
@@ -118,5 +119,42 @@ describe("Configuración de correo SMTP (Viajentor 2.0)", () => {
     expect(voucherTpl.subject).toContain("VCH-2026-0004");
     expect(voucherTpl.html).toContain("Riu Republica");
     expect(voucherTpl.html).toContain("CONF-9988");
+
+    const escalationTpl = buildEscalationEmailTemplate({
+      organizationName: "Viajentor",
+      contactName: "María <VIP>",
+      contactPhone: "+573001234567",
+      channel: "WhatsApp",
+      reasonLabel: "El cliente pidió hablar con un humano",
+      lastMessage: "Necesito hablar con un asesor <urgente>",
+      inboxUrl: "https://app.viajentor.com/inbox",
+    });
+    expect(escalationTpl.subject).toContain("Atención humana requerida");
+    expect(escalationTpl.subject).toContain("María <VIP>");
+    expect(escalationTpl.html).toContain("María &lt;VIP&gt;");
+    expect(escalationTpl.html).toContain("&lt;urgente&gt;");
+    expect(escalationTpl.html).toContain("Abrir Bandeja de entrada");
+    expect(escalationTpl.text).toContain("+573001234567");
+  });
+
+  it("permite activar o desactivar notifyOnEscalation en el esquema SMTP", () => {
+    const withDefault = emailSettingsInputSchema.parse({
+      fromName: "Viajentor",
+      fromEmail: "ok@viajentor.com",
+      smtpHost: "smtp.gmail.com",
+      smtpPort: 587,
+      smtpUser: "user",
+    });
+    expect(withDefault.notifyOnEscalation).toBe(true);
+
+    const disabled = emailSettingsInputSchema.parse({
+      fromName: "Viajentor",
+      fromEmail: "ok@viajentor.com",
+      smtpHost: "smtp.gmail.com",
+      smtpPort: 587,
+      smtpUser: "user",
+      notifyOnEscalation: false,
+    });
+    expect(disabled.notifyOnEscalation).toBe(false);
   });
 });

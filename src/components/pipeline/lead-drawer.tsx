@@ -274,7 +274,13 @@ export function LeadDrawer({
           </section>
 
           {/* Cotizaciones y Viajes de la agencia */}
-          <section className="border-b p-4">
+          <section className="border-b p-4 space-y-3">
+            <Link
+              href={`/contacts/${contactId}`}
+              className="inline-flex w-full items-center justify-center rounded-lg border border-brand/30 bg-brand/5 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-brand/10 transition-colors"
+            >
+              Abrir ficha única del cliente (360°)
+            </Link>
             <ContactQuotesWidget
               contactId={contactId}
               leadId={lead.id}

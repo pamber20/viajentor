@@ -11,6 +11,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import type { TravelPackageDeparture } from "@/lib/travel/types";
+import type { ClientTravelProfile } from "@/lib/travel/client-profile";
 
 /**
  * Tiempo: todas las columnas son `timestamp without time zone` y el marco es
@@ -145,6 +146,8 @@ export const contact = pgTable(
     phone: text("phone"),
     /** Correo electrónico opcional del contacto (para citas, cotizaciones y vouchers). */
     email: text("email"),
+    /** Ficha única del cliente viajero (preferencias, dieta, movilidad, pasaporte y documentos). */
+    travelProfile: jsonb("travel_profile").$type<ClientTravelProfile>(),
     /** Business-Scoped User ID si se conoce (003). */
     waUserId: text("wa_user_id"),
     name: text("name").notNull(),
@@ -1675,6 +1678,7 @@ export const organizationEmailSettings = pgTable(
     smtpPassTag: text("smtp_pass_tag").notNull(),
     enabled: boolean("enabled").notNull().default(true),
     sendOnBooking: boolean("send_on_booking").notNull().default(true),
+    notifyOnEscalation: boolean("notify_on_escalation").notNull().default(true),
     verifiedAt: timestamp("verified_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),

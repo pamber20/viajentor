@@ -63,6 +63,9 @@ export function EmailSettingsClient({
   const [sendOnBooking, setSendOnBooking] = useState<boolean>(
     initialSettings?.sendOnBooking ?? true
   );
+  const [notifyOnEscalation, setNotifyOnEscalation] = useState<boolean>(
+    initialSettings?.notifyOnEscalation ?? true
+  );
 
   const [testRecipientEmail, setTestRecipientEmail] = useState("");
   const [saving, setSaving] = useState(false);
@@ -98,6 +101,7 @@ export function EmailSettingsClient({
           smtpPass,
           enabled,
           sendOnBooking,
+          notifyOnEscalation,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -136,6 +140,7 @@ export function EmailSettingsClient({
           smtpPass,
           enabled,
           sendOnBooking,
+          notifyOnEscalation,
           testRecipientEmail: testRecipientEmail.trim() || undefined,
         }),
       });
@@ -333,6 +338,12 @@ export function EmailSettingsClient({
             description="Envía confirmación automática cuando el contacto tenga correo registrado."
             checked={sendOnBooking}
             onChange={setSendOnBooking}
+          />
+          <ToggleRow
+            label="Notificar al correo de soporte al escalar a humano"
+            description="Envía un aviso al Email secundario / soporte (Ajustes → Marca) cuando el agente de IA escala una conversación."
+            checked={notifyOnEscalation}
+            onChange={setNotifyOnEscalation}
           />
         </div>
 

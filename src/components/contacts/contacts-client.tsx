@@ -253,6 +253,13 @@ export function ContactsClient() {
                       <MessageSquareText className="h-4 w-4" />
                     </Button>
                   </Link>
+                  <Link
+                    href={`/contacts/${c.id}`}
+                    className="inline-flex h-8 items-center rounded-md border border-border px-2.5 text-xs font-semibold text-brand hover:bg-brand/10 transition-colors"
+                    title="Abrir ficha única 360° del cliente"
+                  >
+                    Ficha 360°
+                  </Link>
                   <Button
                     variant="ghost"
                     size="icon"

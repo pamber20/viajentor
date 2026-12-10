@@ -7,6 +7,7 @@ import { getEnv } from "@/lib/env";
 import { chatJson, type ChatMessage } from "@/lib/ai";
 import { isAiConfiguredFor } from "@/lib/ai/provider";
 import { publish } from "@/server/events/bus";
+import { notifyEscalationByEmail } from "@/server/email/escalation";
 import { isWindowOpen } from "@/server/inbox/window";
 import { windowMsFor } from "@/server/channels/capabilities";
 import { SendError, sendText } from "@/server/inbox/send";
@@ -506,6 +507,13 @@ export async function applyHandoff(
       conversation: { id: conversationId, handoffReason: reason },
     },
   });
+  if (!updated[0].isTest) {
+    await notifyEscalationByEmail({
+      organizationId,
+      conversationId,
+      reason,
+    });
+  }
 }
 
 async function moveLeadToStage(

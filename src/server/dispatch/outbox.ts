@@ -3,6 +3,7 @@ import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { getEnv } from "@/lib/env";
 import { publish } from "@/server/events/bus";
+import { notifyEscalationByEmail } from "@/server/email/escalation";
 
 /**
  * 021 — El outbox del despachador.
@@ -370,10 +371,20 @@ export async function pasarAHumano(
         isNull(schema.conversation.handoffAt)
       )
     )
-    .returning({ id: schema.conversation.id });
+    .returning({
+      id: schema.conversation.id,
+      isTest: schema.conversation.isTest,
+    });
   if (!rows[0]) return;
   publish(organizationId, {
     type: "conversation.updated",
     data: { conversation: { id: conversationId, handoffReason: "error" } },
   });
+  if (!rows[0].isTest) {
+    await notifyEscalationByEmail({
+      organizationId,
+      conversationId,
+      reason: "error",
+    });
+  }
 }

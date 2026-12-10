@@ -235,3 +235,58 @@ export function buildVoucherEmailTemplate(params: {
 
   return { subject, html, text };
 }
+
+export function buildEscalationEmailTemplate(params: {
+  organizationName: string;
+  contactName: string;
+  contactPhone?: string | null;
+  channel: string;
+  reasonLabel: string;
+  lastMessage?: string | null;
+  inboxUrl?: string | null;
+}): { subject: string; html: string; text: string } {
+  const subject = `Atención humana requerida: ${params.contactName} · ${params.organizationName}`;
+  const snippet = params.lastMessage?.trim();
+  const messageBlock = snippet
+    ? `<div style="margin-top:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 16px;font-size:13px;color:#78350f;">
+        <div style="font-weight:700;margin-bottom:4px;">Último mensaje del cliente</div>
+        <div style="white-space:pre-line;">${escapeHtml(snippet)}</div>
+      </div>`
+    : "";
+  const linkBlock = params.inboxUrl
+    ? `<p style="margin:18px 0 0 0;"><a href="${escapeHtml(params.inboxUrl)}" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;">Abrir Bandeja de entrada</a></p>`
+    : "";
+
+  const html = wrapEmailLayout({
+    agencyName: params.organizationName,
+    badge: "Escalado a humano",
+    title: "Una conversación requiere atención humana",
+    bodyHtml: `
+      <p style="margin:0 0 12px 0;font-size:14px;line-height:1.6;color:#334155;">
+        El agente de IA pausó su respuesta y escaló esta conversación para que un asesor la atienda.
+      </p>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;font-size:13px;color:#334155;line-height:1.7;">
+        <div><strong>Contacto:</strong> ${escapeHtml(params.contactName)}</div>
+        ${params.contactPhone ? `<div><strong>Teléfono:</strong> ${escapeHtml(params.contactPhone)}</div>` : ""}
+        <div><strong>Canal:</strong> ${escapeHtml(params.channel)}</div>
+        <div><strong>Motivo:</strong> ${escapeHtml(params.reasonLabel)}</div>
+      </div>
+      ${messageBlock}
+      ${linkBlock}
+    `,
+  });
+
+  const text = [
+    `Atención humana requerida en ${params.organizationName}`,
+    `Contacto: ${params.contactName}`,
+    params.contactPhone ? `Teléfono: ${params.contactPhone}` : null,
+    `Canal: ${params.channel}`,
+    `Motivo: ${params.reasonLabel}`,
+    snippet ? `Último mensaje: ${snippet}` : null,
+    params.inboxUrl ? `Bandeja: ${params.inboxUrl}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  return { subject, html, text };
+}
