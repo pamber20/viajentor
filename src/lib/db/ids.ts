@@ -42,6 +42,7 @@ const prefixes = {
   travelPayment: "pay",
   travelVoucher: "vch",
   travelPackage: "pkg",
+  travelTask: "tsk",
   // Configuración de correo SMTP por organización
   emailSettings: "eml",
 } as const;

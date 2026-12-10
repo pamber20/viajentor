@@ -1688,3 +1688,56 @@ export const organizationEmailSettings = pgTable(
   ]
 );
 
+/**
+ * Tareas y recordatorios operativos / comerciales por organización (Viajentor 2.0).
+ * Soporta tanto tareas manuales como recordatorios automáticos idempotentes (`autoKey`).
+ */
+export const travelTask = pgTable(
+  "travel_task",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    contactId: text("contact_id").references(() => contact.id, {
+      onDelete: "set null",
+    }),
+    quoteId: text("quote_id").references(() => travelQuote.id, {
+      onDelete: "cascade",
+    }),
+    assignedUserId: text("assigned_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    kind: text("kind", {
+      enum: ["quote_followup", "payment_due", "departure_prep", "passport_expiry", "manual"],
+    })
+      .notNull()
+      .default("manual"),
+    priority: text("priority", {
+      enum: ["low", "normal", "high", "urgent"],
+    })
+      .notNull()
+      .default("normal"),
+    title: text("title").notNull(),
+    description: text("description"),
+    /** Fecha objetivo en formato YYYY-MM-DD (hora local de la agencia). */
+    dueDate: text("due_date").notNull(),
+    status: text("status", {
+      enum: ["pending", "completed", "dismissed"],
+    })
+      .notNull()
+      .default("pending"),
+    /** Llave determinista para tareas automáticas (evita duplicados). */
+    autoKey: text("auto_key"),
+    emailNotifiedAt: timestamp("email_notified_at"),
+    completedAt: timestamp("completed_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("travel_task_org_status_due_idx").on(t.organizationId, t.status, t.dueDate),
+    index("travel_task_org_quote_idx").on(t.organizationId, t.quoteId),
+    uniqueIndex("travel_task_org_autokey_uq").on(t.organizationId, t.autoKey),
+  ]
+);
+

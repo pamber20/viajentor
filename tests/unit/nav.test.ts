@@ -45,6 +45,8 @@ describe("barra lateral agrupada", () => {
       "Viajes",
       "Vouchers",
       "Abonos y Cartera",
+      "Seguimiento",
+      "Calendario Operativo",
       "Proveedores",
     ]);
   });

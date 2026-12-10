@@ -236,6 +236,53 @@ export function buildVoucherEmailTemplate(params: {
   return { subject, html, text };
 }
 
+export function buildTravelTasksAlertEmailTemplate(params: {
+  agencyName: string;
+  tasks: {
+    title: string;
+    description?: string | null;
+    dueDate: string;
+    kindLabel: string;
+    priority: string;
+  }[];
+}): { subject: string; html: string; text: string } {
+  const count = params.tasks.length;
+  const subject = `Recordatorios de seguimiento (${count}) · ${params.agencyName}`;
+
+  const itemsHtml = params.tasks
+    .map((t) => {
+      const badgeColor = t.priority === "urgent" ? "#dc2626" : "#d97706";
+      return `<li style="margin:0 0 12px 0;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid ${badgeColor};border-radius:8px;list-style:none;">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:${badgeColor};">${escapeHtml(t.kindLabel)} · Vence: ${escapeHtml(t.dueDate)}</div>
+        <div style="font-size:14px;font-weight:700;color:#0f172a;margin-top:3px;">${escapeHtml(t.title)}</div>
+        ${t.description ? `<div style="font-size:12.5px;color:#475569;margin-top:4px;">${escapeHtml(t.description)}</div>` : ""}
+      </li>`;
+    })
+    .join("");
+
+  const html = wrapEmailLayout({
+    agencyName: params.agencyName,
+    badge: "Seguimiento y Recordatorios",
+    title: `Tienes ${count} ${count === 1 ? "aviso pendiente" : "avisos pendientes"} de atención`,
+    bodyHtml: `
+      <p style="margin:0 0 14px 0;font-size:14px;line-height:1.6;color:#334155;">
+        Se detectaron propuestas sin respuesta o vencimientos de depósitos/cuotas que requieren seguimiento en <strong>${escapeHtml(params.agencyName)}</strong>:
+      </p>
+      <ul style="margin:0;padding:0;">${itemsHtml}</ul>
+    `,
+    footerNote: `Puedes activar o desactivar estas alertas en cualquier momento desde Seguimiento en ${params.agencyName}.`,
+  });
+
+  const text = [
+    `Recordatorios de seguimiento (${count}) - ${params.agencyName}`,
+    ...params.tasks.map(
+      (t) => `- [${t.kindLabel} | ${t.dueDate}] ${t.title}${t.description ? `: ${t.description}` : ""}`
+    ),
+  ].join("\n");
+
+  return { subject, html, text };
+}
+
 export function buildEscalationEmailTemplate(params: {
   organizationName: string;
   contactName: string;

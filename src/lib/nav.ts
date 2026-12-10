@@ -1,6 +1,8 @@
 import {
+  Bell,
   Building2,
   CalendarDays,
+  CalendarRange,
   ChartColumn,
   FileText,
   FlaskConical,
@@ -84,6 +86,8 @@ export function appNavGroups({
       { href: "/trips", label: "Viajes", icon: Plane },
       { href: "/vouchers", label: "Vouchers", icon: Ticket },
       { href: "/payments", label: "Abonos y Cartera", icon: Wallet },
+      { href: "/tasks", label: "Seguimiento", icon: Bell },
+      { href: "/operations", label: "Calendario Operativo", icon: CalendarRange },
       { href: "/suppliers", label: "Proveedores", icon: Building2 }
     );
   }
