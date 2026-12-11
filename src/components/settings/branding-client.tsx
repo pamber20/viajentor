@@ -618,7 +618,7 @@ export function BrandingClient({
             </div>
 
             {/* Vista Previa Interactiva */}
-            <div className="flex flex-col items-center justify-center p-4 rounded-xl border bg-muted/30">
+            <div className="flex flex-col items-center justify-center p-4 rounded-xl border bg-subtle">
               <span className="text-[10px] font-black uppercase tracking-wider text-text-3 mb-3 block text-center">
                 Vista Previa del Documento PDF
               </span>

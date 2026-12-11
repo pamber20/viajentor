@@ -80,17 +80,18 @@ export function AppShell({
 
   const primaryOrg = accessibleOrganizations.find((o) => o.slug === "principal");
 
-  // Sincroniza dinámicamente las variables de color de la agencia activa en el documento
+  // Sincroniza dinámicamente las variables de color de la agencia activa en la
+  // misma etiqueta #root-theme-vars inyectada por SSR (evita estilos duplicados).
   useEffect(() => {
     if (!branding?.accent) return;
     const css = accentCssVariables(branding.accent);
-    let tag = document.getElementById("active-agency-theme") as HTMLStyleElement | null;
+    let tag = document.getElementById("root-theme-vars") as HTMLStyleElement | null;
     if (!tag) {
       tag = document.createElement("style");
-      tag.id = "active-agency-theme";
+      tag.id = "root-theme-vars";
       document.head.appendChild(tag);
     }
-    tag.innerHTML = css;
+    tag.textContent = css;
   }, [branding?.accent]);
 
   async function returnToPrimaryOrg() {
@@ -108,10 +109,6 @@ export function AppShell({
 
   return (
     <div className="flex h-dvh overflow-hidden bg-background">
-      <style
-        id="app-shell-theme"
-        dangerouslySetInnerHTML={{ __html: accentCssVariables(branding.accent) }}
-      />
       {navOpen && (
         <button
           aria-label="Cerrar el menú"

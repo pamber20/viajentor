@@ -189,7 +189,7 @@ export function TeamClient() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                className="h-8 w-8 text-muted-foreground hover:bg-danger-tint hover:text-destructive"
                 title="Remover miembro del equipo"
                 onClick={() => setDeletingMember(m)}
               >

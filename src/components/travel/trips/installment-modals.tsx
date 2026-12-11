@@ -85,7 +85,7 @@ export function AutoPlanModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b px-5 py-3.5 bg-muted/20">
+        <div className="flex items-center justify-between border-b px-5 py-3.5 bg-subtle">
           <div className="flex items-center gap-2.5">
             <div className="rounded-lg bg-brand-soft p-1.5 text-brand-text">
               <Calendar className="h-4 w-4" />
@@ -297,9 +297,9 @@ export function ManualInstallmentModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b px-5 py-3.5 bg-muted/20">
+        <div className="flex items-center justify-between border-b px-5 py-3.5 bg-subtle">
           <div className="flex items-center gap-2.5">
-            <div className="rounded-lg bg-emerald-500/10 p-1.5 text-emerald-600">
+            <div className="rounded-lg bg-success-tint p-1.5 text-success-text">
               <Plus className="h-4 w-4" />
             </div>
             <div>
@@ -332,7 +332,7 @@ export function ManualInstallmentModal({
           )}
 
           {/* Saldo disponible para cuota */}
-          <div className="rounded-lg border bg-muted/30 p-3 text-xs flex items-center justify-between">
+          <div className="rounded-lg border bg-subtle p-3 text-xs flex items-center justify-between">
             <span className="text-text-3">Máximo por programar:</span>
             <span className="font-extrabold text-foreground">
               {formatCurrency(maxAllowedAmount, currency)}

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  * white-label; el `outline` es el fantasma de la landing (borde fino que se
  * oscurece al pasar).
  *
- * Sin modificadores de opacidad (`bg-primary/90`): Tailwind 3 no sabe
+ * Sin modificadores de opacidad (`bg-brand-hover`): Tailwind 3 no sabe
  * aplicarlos a un color `var(--x)` y descarta la regla en silencio.
  */
 // Exportado para pintar un <Link> como botón (la guía de inicio): un botón

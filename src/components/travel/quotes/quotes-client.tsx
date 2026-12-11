@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
 import { calculatePackageDisplayDays, formatCurrency } from "@/lib/travel/pricing";
 import type { TravelQuoteDto } from "@/server/travel/quotes";
 import { QuoteBuilder } from "./quote-builder";
@@ -38,12 +39,12 @@ const STATUS_CONFIG: Record<
   { label: string; color: string }
 > = {
   draft: DEFAULT_STATUS_CONFIG,
-  sent: { label: "Enviada", color: "bg-blue-500/10 text-blue-500 border-blue-500/20" },
+  sent: { label: "Enviada", color: "bg-info-tint text-blue-500 border-info-soft" },
   viewed: { label: "Vista", color: "bg-indigo-500/10 text-indigo-500 border-indigo-500/20" },
-  accepted: { label: "Aceptada / Ganada", color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" },
+  accepted: { label: "Aceptada / Ganada", color: "bg-success-tint text-success-text border-success-soft" },
   rejected: { label: "Rechazada", color: "bg-danger-tint text-danger-text border-danger-soft" },
   expired: { label: "Vencida", color: "bg-warning-tint text-warning-text border-warning-soft" },
-  completed: { label: "Completada", color: "bg-brand-soft text-brand-text border-brand/20" },
+  completed: { label: "Completada", color: "bg-brand-soft text-brand-text border-brand-soft" },
 };
 
 export function QuotesClient({
@@ -169,28 +170,24 @@ export function QuotesClient({
 
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-[19px] font-bold tracking-tight">Cotizaciones Turísticas</h1>
-            <Badge variant="outline" className="text-xs">
-              {quotes.length} {quotes.length === 1 ? "propuesta" : "propuestas"}
-            </Badge>
-          </div>
-          <p className="text-xs text-text-3 mt-0.5">
-            Generador comercial de itinerarios día a día, márgenes de ganancia y propuestas de viaje.
-          </p>
-        </div>
-
-        <Button onClick={() => setBuilderOpen(true)}>
-          <Plus className="mr-1.5 h-4 w-4" />
-          Nueva Cotización
-        </Button>
-      </header>
+      <PageHeader
+        title="Cotizaciones turísticas"
+        subtitle="Itinerarios día a día, márgenes y propuestas listas para enviar al cliente."
+        badge={
+          <Badge variant="outline" className="text-xs tabular-nums">
+            {quotes.length} {quotes.length === 1 ? "propuesta" : "propuestas"}
+          </Badge>
+        }
+        actions={
+          <Button onClick={() => setBuilderOpen(true)}>
+            <Plus className="mr-1.5 h-4 w-4" />
+            Crear cotización
+          </Button>
+        }
+      />
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b bg-muted/20 px-4 py-3 sm:px-6">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b bg-subtle px-4 py-3 sm:px-6">
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-text-3" />
           <Input
@@ -214,7 +211,7 @@ export function QuotesClient({
               onClick={() => setStatusFilter(st.id)}
               className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                 statusFilter === st.id
-                  ? "bg-brand text-brand-fg font-semibold shadow-xs"
+                  ? "bg-brand text-brand-fg font-semibold shadow-sm"
                   : "bg-card text-text-2 border hover:bg-accent"
               }`}
             >
@@ -250,7 +247,7 @@ export function QuotesClient({
               return (
                 <div
                   key={q.id}
-                  className="flex flex-col justify-between rounded-xl border bg-card p-4 shadow-xs transition hover:shadow-sm"
+                  className="flex flex-col justify-between rounded-xl border bg-card p-4 shadow-sm transition hover:shadow-sm"
                 >
                   <div className="space-y-3">
                     {/* Header info */}
@@ -271,7 +268,7 @@ export function QuotesClient({
                     </div>
 
                     {/* Destination and dates */}
-                    <div className="rounded-lg bg-muted/30 p-2.5 text-xs space-y-1">
+                    <div className="rounded-lg bg-subtle p-2.5 text-xs space-y-1">
                       <div className="flex items-center gap-1.5 font-semibold text-text-2">
                         <MapPin className="h-3.5 w-3.5 text-brand shrink-0" />
                         <span className="truncate">{q.destination}</span>
@@ -290,8 +287,8 @@ export function QuotesClient({
 
                     {/* Price banner */}
                     <div className="flex items-baseline justify-between pt-1">
-                      <span className="text-[11px] text-text-3 font-medium">Inversión total:</span>
-                      <span className="text-base font-extrabold text-foreground">
+                      <span className="text-[11px] text-text-3 font-medium">Inversión total</span>
+                      <span className="text-base font-extrabold tabular-nums text-foreground">
                         {formatCurrency(q.totals.finalTotal, q.currency)}
                       </span>
                     </div>
@@ -329,7 +326,7 @@ export function QuotesClient({
                         size="sm"
                         variant="ghost"
                         onClick={() => setEmailingQuote(q)}
-                        className="h-8 px-2 text-xs text-sky-600 hover:bg-sky-500/10"
+                        className="h-8 px-2 text-xs text-info-text hover:bg-info-tint"
                         title="Enviar cotización por correo"
                       >
                         <Mail className="h-3.5 w-3.5 mr-1" />
@@ -355,7 +352,7 @@ export function QuotesClient({
                         size="sm"
                         variant="outline"
                         onClick={() => setConvertingQuote(q)}
-                        className="h-8 px-2 text-xs text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/10"
+                        className="h-8 px-2 text-xs text-success-text border-success-soft hover:bg-success-tint"
                         title="Confirmar como reserva"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5 mr-1" />

@@ -17,6 +17,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
 import { formatCurrency } from "@/lib/travel/pricing";
 import type { TravelQuoteDto } from "@/server/travel/quotes";
 import { TripDrawer } from "./trip-drawer";
@@ -27,14 +28,14 @@ const STATUS_CONFIG: Record<
   { label: string; color: string }
 > = {
   pending: { label: "Pendiente", color: "bg-warning-tint text-warning-text border-warning-soft" },
-  confirmed: { label: "Confirmada", color: "bg-blue-500/10 text-blue-500 border-blue-500/20" },
+  confirmed: { label: "Confirmada", color: "bg-info-tint text-blue-500 border-info-soft" },
   emitted: { label: "Emitida", color: "bg-indigo-500/10 text-indigo-500 border-indigo-500/20" },
-  operating: { label: "En Operación", color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" },
-  completed: { label: "Completada", color: "bg-brand-soft text-brand-text border-brand/20" },
+  operating: { label: "En Operación", color: "bg-success-tint text-success-text border-success-soft" },
+  completed: { label: "Completada", color: "bg-brand-soft text-brand-text border-brand-soft" },
   cancelled: { label: "Cancelada", color: "bg-danger-tint text-danger-text border-danger-soft" },
 };
 
-const DEFAULT_STATUS = { label: "Confirmada", color: "bg-blue-500/10 text-blue-500 border-blue-500/20" };
+const DEFAULT_STATUS = { label: "Confirmada", color: "bg-info-tint text-blue-500 border-info-soft" };
 
 export function TripsClient({
   contactId,
@@ -132,7 +133,7 @@ export function TripsClient({
     return (
       <th
         onClick={() => handleSort(field)}
-        className={`px-4 py-3 cursor-pointer select-none hover:bg-muted/50 transition-colors text-xs font-bold ${
+        className={`px-4 py-3 cursor-pointer select-none hover:bg-accent transition-colors text-xs font-bold ${
           align === "right" ? "text-right" : "text-left"
         }`}
       >
@@ -195,42 +196,27 @@ export function TripsClient({
 
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-[19px] font-bold tracking-tight text-foreground">
-              Viajes y Reservas Activas
-            </h1>
-            <Badge variant="outline" className="text-xs">
-              {trips.length} {trips.length === 1 ? "reserva" : "reservas"}
-            </Badge>
-          </div>
-          <p className="text-xs text-text-3 mt-0.5">
-            Gestión operativa, cronograma de amortización, control de abonos, manifiesto de pasajeros, liquidación a proveedores y vouchers.
-          </p>
-        </div>
-
-        <div className="text-right">
-          <span className="text-[11px] text-text-3 block">Cartera total en viajes</span>
-          <div className="flex flex-col items-end">
-            {Object.keys(totalsByCurrency).length === 0 ? (
-              <span className="text-base font-extrabold text-foreground">
-                {formatCurrency(0, "COP")}
-              </span>
-            ) : (
-              Object.entries(totalsByCurrency).map(([cur, amount]) => (
-                <span key={cur} className="text-base font-extrabold text-foreground">
-                  {formatCurrency(amount, cur as "COP" | "USD" | "EUR")}
-                </span>
-              ))
-            )}
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        title="Viajes y reservas"
+        subtitle="Cronograma de abonos, manifiesto de pasajeros, liquidación a proveedores y vouchers."
+        badge={
+          <Badge variant="outline" className="text-xs tabular-nums">
+            {trips.length} {trips.length === 1 ? "reserva" : "reservas"}
+          </Badge>
+        }
+        metrics={
+          Object.keys(totalsByCurrency).length === 0
+            ? [{ label: "Cartera en viajes", value: formatCurrency(0, "COP") }]
+            : Object.entries(totalsByCurrency).map(([cur, amount]) => ({
+                label: `Cartera (${cur})`,
+                value: formatCurrency(amount, cur as "COP" | "USD" | "EUR"),
+                tone: "brand" as const,
+              }))
+        }
+      />
 
       {/* Filters & View Toggle */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b bg-muted/20 px-4 py-3 sm:px-6">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b bg-subtle px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3 w-full sm:w-auto flex-1">
           <div className="relative w-full sm:w-80">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-text-3" />
@@ -249,7 +235,7 @@ export function TripsClient({
               onClick={() => setViewMode("grid")}
               className={`p-1.5 rounded-md transition ${
                 viewMode === "grid"
-                  ? "bg-brand text-brand-fg shadow-2xs"
+                  ? "bg-brand text-brand-fg shadow-sm"
                   : "text-text-3 hover:text-foreground"
               }`}
               title="Vista Cuadrícula"
@@ -261,7 +247,7 @@ export function TripsClient({
               onClick={() => setViewMode("list")}
               className={`p-1.5 rounded-md transition ${
                 viewMode === "list"
-                  ? "bg-brand text-brand-fg shadow-2xs"
+                  ? "bg-brand text-brand-fg shadow-sm"
                   : "text-text-3 hover:text-foreground"
               }`}
               title="Vista Tabla"
@@ -288,7 +274,7 @@ export function TripsClient({
               onClick={() => setStatusFilter(st.id)}
               className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                 statusFilter === st.id
-                  ? "bg-brand text-brand-fg font-semibold shadow-xs"
+                  ? "bg-brand text-brand-fg font-semibold shadow-sm"
                   : "bg-card text-text-2 border hover:bg-accent"
               }`}
             >
@@ -312,9 +298,9 @@ export function TripsClient({
           />
         ) : viewMode === "list" ? (
           /* Vista Tabla idéntica a Viajentor */
-          <div className="overflow-x-auto rounded-xl border bg-card shadow-xs">
+          <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
             <table className="w-full text-left text-xs">
-              <thead className="bg-muted/40 text-text-2 font-bold uppercase tracking-wider border-b">
+              <thead className="bg-muted text-text-2 font-bold border-b">
                 <tr>
                   {renderSortHeader("Reserva", "bookingNumber")}
                   {renderSortHeader("Cliente", "clientName")}
@@ -334,10 +320,10 @@ export function TripsClient({
                     <tr
                       key={t.id}
                       onClick={() => setSelectedTrip(t)}
-                      className="hover:bg-muted/40 transition-colors cursor-pointer"
+                      className="hover:bg-accent transition-colors cursor-pointer"
                     >
                       <td className="px-4 py-3.5 whitespace-nowrap font-bold text-foreground">
-                        <span className="font-mono text-xs px-2 py-0.5 rounded bg-brand-soft text-brand-text border border-brand/20">
+                        <span className="font-mono text-xs px-2 py-0.5 rounded bg-brand-soft text-brand-text border border-brand-soft">
                           {t.bookingNumber ?? t.quoteNumber}
                         </span>
                       </td>
@@ -385,7 +371,7 @@ export function TripsClient({
                 <div
                   key={t.id}
                   onClick={() => setSelectedTrip(t)}
-                  className="group flex flex-col justify-between rounded-xl border bg-card p-4 shadow-xs transition hover:shadow-md cursor-pointer hover:border-brand/40"
+                  className="group flex flex-col justify-between rounded-xl border bg-card p-4 shadow-sm transition hover:shadow-md cursor-pointer hover:border-brand"
                 >
                   <div className="space-y-3">
                     {/* Header */}
@@ -406,7 +392,7 @@ export function TripsClient({
                     </div>
 
                     {/* Destination and dates */}
-                    <div className="rounded-lg bg-muted/30 p-2.5 text-xs space-y-1">
+                    <div className="rounded-lg bg-subtle p-2.5 text-xs space-y-1">
                       <div className="flex items-center gap-1.5 font-semibold text-text-2">
                         <MapPin className="h-3.5 w-3.5 text-brand shrink-0" />
                         <span className="truncate">{t.destination}</span>

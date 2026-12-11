@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  Bell,
   Calendar,
   CheckCircle2,
   Clock,
@@ -22,6 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
@@ -41,15 +41,15 @@ const PRIORITY_BADGE: Record<
 > = {
   urgent: {
     label: "Urgente",
-    className: "bg-rose-500/10 text-rose-600 border-rose-500/20",
+    className: "bg-danger-tint text-danger-text border-danger-soft",
   },
   high: {
     label: "Alta",
-    className: "bg-amber-500/10 text-amber-600 border-amber-500/20",
+    className: "bg-warning-tint text-warning-text border-warning-soft",
   },
   normal: {
     label: "Normal",
-    className: "bg-sky-500/10 text-sky-600 border-sky-500/20",
+    className: "bg-info-tint text-info-text border-info-soft",
   },
   low: {
     label: "Baja",
@@ -244,91 +244,60 @@ export function TasksClient({
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-background">
-      {/* Cabecera */}
-      <div className="border-b border-border bg-card px-4 py-4 sm:px-6">
-        <div className="mx-auto max-w-6xl space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <Bell className="h-5 w-5 text-brand" />
-                <h1 className="text-lg font-bold tracking-tight text-foreground">
-                  Recordatorios y Seguimiento
-                </h1>
-              </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Tareas automáticas para propuestas sin respuesta ({settings.quoteFollowupDays}d) y vencimientos de depósitos ({settings.paymentNoticeDays}d antes).
-                {settings.emailAlertsEnabled ? " · Alertas por correo activas" : ""}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        title="Recordatorios y seguimiento"
+        subtitle={`Propuestas sin respuesta (${settings.quoteFollowupDays}d) y vencimientos de depósitos (${settings.paymentNoticeDays}d antes)${
+          settings.emailAlertsEnabled ? " · Alertas por correo activas" : ""
+        }.`}
+        metrics={[
+          { label: "Vencidas", value: metrics.overdue, tone: metrics.overdue > 0 ? "danger" : "default" },
+          { label: "Para hoy", value: metrics.dueToday, tone: metrics.dueToday > 0 ? "warning" : "default" },
+          { label: "Próximas", value: metrics.upcoming },
+          { label: "Completadas", value: metrics.completed, tone: "success" },
+        ]}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={syncing}
+              onClick={() => void refreshTasks(true)}
+              className="gap-1.5 text-xs"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
+              Verificar ahora
+            </Button>
+            {canManageSettings && (
               <Button
                 variant="outline"
                 size="sm"
-                disabled={syncing}
-                onClick={() => void refreshTasks(true)}
+                onClick={() => setSettingsOpen((v) => !v)}
                 className="gap-1.5 text-xs"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
-                Verificar ahora
+                <Settings2 className="h-3.5 w-3.5" />
+                Reglas y correo
               </Button>
-              {canManageSettings && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSettingsOpen((v) => !v)}
-                  className="gap-1.5 text-xs"
-                >
-                  <Settings2 className="h-3.5 w-3.5" />
-                  Reglas y correo
-                </Button>
-              )}
-              <Button
-                size="sm"
-                onClick={() => setCreateOpen(true)}
-                className="gap-1.5 text-xs"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Nueva tarea
-              </Button>
-            </div>
-          </div>
+            )}
+            <Button
+              size="sm"
+              onClick={() => setCreateOpen(true)}
+              className="gap-1.5 text-xs"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Crear tarea
+            </Button>
+          </>
+        }
+      />
 
-          {/* KPIs */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 px-3.5 py-2.5">
-              <div className="text-[11px] font-semibold uppercase text-rose-600">
-                Vencidas
-              </div>
-              <div className="text-xl font-black text-rose-600">{metrics.overdue}</div>
-            </div>
-            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-3.5 py-2.5">
-              <div className="text-[11px] font-semibold uppercase text-amber-600">
-                Para hoy
-              </div>
-              <div className="text-xl font-black text-amber-600">{metrics.dueToday}</div>
-            </div>
-            <div className="rounded-xl border border-border bg-muted/20 px-3.5 py-2.5">
-              <div className="text-[11px] font-semibold uppercase text-muted-foreground">
-                Próximas
-              </div>
-              <div className="text-xl font-black text-foreground">{metrics.upcoming}</div>
-            </div>
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3.5 py-2.5">
-              <div className="text-[11px] font-semibold uppercase text-emerald-600">
-                Completadas
-              </div>
-              <div className="text-xl font-black text-emerald-600">
-                {metrics.completed}
-              </div>
-            </div>
-          </div>
-
+      {/* Panel de reglas y barra de filtros */}
+      <div className="border-b border-border bg-subtle px-4 py-3 sm:px-6">
+        <div className="mx-auto max-w-6xl space-y-3">
           {/* Panel de reglas y correo SMTP */}
           {settingsOpen && canManageSettings && (
             <form
               onSubmit={handleSaveSettings}
-              className="rounded-xl border border-brand/25 bg-brand/5 p-4 space-y-4"
+              className="rounded-xl border border-brand-soft bg-brand-tint p-4 space-y-4"
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -437,7 +406,7 @@ export function TasksClient({
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     statusFilter === st
                       ? "bg-brand text-white"
-                      : "bg-muted/50 text-muted-foreground hover:bg-accent hover:text-foreground"
+                      : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
                   }`}
                 >
                   {st === "pending"
@@ -468,7 +437,7 @@ export function TasksClient({
       {/* Lista de tareas */}
       <div className="mx-auto w-full max-w-6xl p-4 sm:p-6">
         {filteredTasks.length === 0 ? (
-          <div className="rounded-xl border-2 border-dashed border-border bg-card/50 py-14 text-center space-y-2">
+          <div className="rounded-xl border-2 border-dashed border-border bg-card py-14 text-center space-y-2">
             <CheckCircle2 className="h-10 w-10 mx-auto text-emerald-500/60" />
             <h3 className="text-sm font-bold text-foreground">
               No hay tareas en esta vista
@@ -508,7 +477,7 @@ export function TasksClient({
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
-                          isOverdue ? "text-rose-600" : "text-muted-foreground"
+                          isOverdue ? "text-danger-text" : "text-muted-foreground"
                         }`}
                       >
                         {isOverdue ? (
@@ -520,7 +489,7 @@ export function TasksClient({
                         {isOverdue ? " (Vencida)" : ""}
                       </span>
                       {t.emailNotifiedAt && (
-                        <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 font-medium">
+                        <span className="inline-flex items-center gap-1 text-[10px] text-success-text font-medium">
                           <Mail className="h-3 w-3" /> Notificada
                         </span>
                       )}
@@ -549,7 +518,7 @@ export function TasksClient({
                           </Link>
                           <Link
                             href={`/inbox?contact=${t.contactId}`}
-                            className="inline-flex items-center gap-1 font-semibold text-emerald-600 hover:underline"
+                            className="inline-flex items-center gap-1 font-semibold text-success-text hover:underline"
                           >
                             <MessageSquare className="h-3 w-3" />
                             Abrir chat
@@ -576,7 +545,7 @@ export function TasksClient({
                           size="sm"
                           variant="outline"
                           onClick={() => void handleStatusChange(t.id, "completed")}
-                          className="h-8 gap-1 text-xs text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/10"
+                          className="h-8 gap-1 text-xs text-success-text border-success-soft hover:bg-success-tint"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Completar
@@ -623,7 +592,7 @@ export function TasksClient({
       {createOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between border-b border-border px-5 py-4 bg-muted/30">
+            <div className="flex items-center justify-between border-b border-border px-5 py-4 bg-subtle">
               <h3 className="text-sm font-bold text-foreground">
                 Nueva tarea de seguimiento
               </h3>

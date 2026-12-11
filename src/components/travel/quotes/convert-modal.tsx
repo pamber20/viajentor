@@ -149,7 +149,7 @@ export function ConvertQuoteModal({
 
         {/* 1. Selector de Opción Ganadora (A, B, C) */}
         {hasMultipleOptions && (
-          <div className="space-y-2 p-3 rounded-xl bg-muted/20 border">
+          <div className="space-y-2 p-3 rounded-xl bg-subtle border">
             <div className="flex items-center gap-1.5">
               <Layers className="h-4 w-4 text-brand" />
               <label className="text-xs font-bold text-foreground">
@@ -184,7 +184,7 @@ export function ConvertQuoteModal({
                     className={`flex flex-col justify-between p-2.5 rounded-xl border text-left transition-all ${
                       isSelected
                         ? "border-brand bg-brand-soft ring-1 ring-brand"
-                        : "border-border bg-card hover:border-brand/40"
+                        : "border-border bg-card hover:border-brand"
                     }`}
                   >
                     <div>
@@ -216,9 +216,9 @@ export function ConvertQuoteModal({
 
         {/* 2. Selector de Hotel Ganador */}
         {visibleHotels.length > 1 && (
-          <div className="space-y-2 p-3 rounded-xl bg-muted/20 border">
+          <div className="space-y-2 p-3 rounded-xl bg-subtle border">
             <div className="flex items-center gap-1.5">
-              <Building2 className="h-4 w-4 text-emerald-600" />
+              <Building2 className="h-4 w-4 text-success-text" />
               <label className="text-xs font-bold text-foreground">
                 Selecciona la opción de hotel elegida:
               </label>
@@ -237,7 +237,7 @@ export function ConvertQuoteModal({
                     onClick={() => setSelectedHotelId(opt.hotelId)}
                     className={`w-full flex items-center justify-between gap-3 p-2.5 rounded-xl border text-left transition-all ${
                       isSelected
-                        ? "border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500"
+                        ? "border-emerald-500 bg-success-tint ring-1 ring-emerald-500"
                         : "border-border bg-card hover:border-emerald-500/40"
                     }`}
                   >

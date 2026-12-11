@@ -307,9 +307,9 @@ export function VoucherEditModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
       <div className="relative w-full max-w-4xl rounded-2xl bg-card border shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Cabecera */}
-        <div className="flex items-center justify-between px-6 py-4 border-b bg-muted/20">
+        <div className="flex items-center justify-between px-6 py-4 border-b bg-subtle">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-brand-tint text-brand flex items-center justify-center">
               <FileText className="w-5 h-5" />
             </div>
             <div>
@@ -331,13 +331,13 @@ export function VoucherEditModal({
         </div>
 
         {/* Barra de Pestañas */}
-        <div className="flex items-center gap-1 px-6 border-b bg-muted/10 overflow-x-auto py-2">
+        <div className="flex items-center gap-1 px-6 border-b bg-subtle overflow-x-auto py-2">
           <button
             type="button"
             onClick={() => setActiveTab("flight")}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
               activeTab === "flight"
-                ? "bg-brand text-brand-foreground shadow-xs"
+                ? "bg-brand text-brand-foreground shadow-sm"
                 : "text-text-2 hover:bg-muted"
             }`}
           >
@@ -349,7 +349,7 @@ export function VoucherEditModal({
             onClick={() => setActiveTab("hotel")}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
               activeTab === "hotel"
-                ? "bg-brand text-brand-foreground shadow-xs"
+                ? "bg-brand text-brand-foreground shadow-sm"
                 : "text-text-2 hover:bg-muted"
             }`}
           >
@@ -361,7 +361,7 @@ export function VoucherEditModal({
             onClick={() => setActiveTab("transfers")}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
               activeTab === "transfers"
-                ? "bg-brand text-brand-foreground shadow-xs"
+                ? "bg-brand text-brand-foreground shadow-sm"
                 : "text-text-2 hover:bg-muted"
             }`}
           >
@@ -373,7 +373,7 @@ export function VoucherEditModal({
             onClick={() => setActiveTab("activities")}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
               activeTab === "activities"
-                ? "bg-brand text-brand-foreground shadow-xs"
+                ? "bg-brand text-brand-foreground shadow-sm"
                 : "text-text-2 hover:bg-muted"
             }`}
           >
@@ -385,7 +385,7 @@ export function VoucherEditModal({
             onClick={() => setActiveTab("checklist")}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
               activeTab === "checklist"
-                ? "bg-brand text-brand-foreground shadow-xs"
+                ? "bg-brand text-brand-foreground shadow-sm"
                 : "text-text-2 hover:bg-muted"
             }`}
           >
@@ -397,7 +397,7 @@ export function VoucherEditModal({
         {/* Contenido del formulario */}
         <div className="p-6 space-y-4 overflow-y-auto flex-1">
           {errorMessage && (
-            <div className="p-3 text-xs bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 rounded-xl">
+            <div className="p-3 text-xs bg-red-500/10 border border-red-500/30 text-red-600 rounded-xl">
               {errorMessage}
             </div>
           )}
@@ -405,7 +405,7 @@ export function VoucherEditModal({
           {/* 1. Pestaña VUELOS */}
           {activeTab === "flight" && (
             <div className="space-y-4 animate-in fade-in">
-              <h4 className="text-xs font-bold text-text-3 uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-text-3 ">
                 Detalles del Vuelo y Localizador
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -444,7 +444,7 @@ export function VoucherEditModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t">
                 {/* Salida */}
-                <div className="space-y-3 p-3 rounded-xl border bg-muted/10">
+                <div className="space-y-3 p-3 rounded-xl border bg-subtle">
                   <span className="text-xs font-bold text-foreground block">
                     🛫 Salida / Origen
                   </span>
@@ -483,7 +483,7 @@ export function VoucherEditModal({
                 </div>
 
                 {/* Llegada */}
-                <div className="space-y-3 p-3 rounded-xl border bg-muted/10">
+                <div className="space-y-3 p-3 rounded-xl border bg-subtle">
                   <span className="text-xs font-bold text-foreground block">
                     🛬 Llegada / Destino
                   </span>
@@ -527,7 +527,7 @@ export function VoucherEditModal({
           {/* 2. Pestaña HOTEL */}
           {activeTab === "hotel" && (
             <div className="space-y-4 animate-in fade-in">
-              <h4 className="text-xs font-bold text-text-3 uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-text-3 ">
                 Voucher de Hotel y Alojamiento
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -627,7 +627,7 @@ export function VoucherEditModal({
             <div className="space-y-4 animate-in fade-in">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs font-bold text-text-3 uppercase tracking-wider">
+                  <h4 className="text-xs font-bold text-text-3 ">
                     Traslados Terrestres
                   </h4>
                   <p className="text-xs text-text-3">
@@ -657,7 +657,7 @@ export function VoucherEditModal({
               </div>
 
               {transfers.length === 0 ? (
-                <div className="p-8 text-center text-xs text-text-3 border rounded-xl bg-muted/10">
+                <div className="p-8 text-center text-xs text-text-3 border rounded-xl bg-subtle">
                   No hay traslados configurados. Haz clic en &ldquo;Agregar Traslado&rdquo; si este viaje los incluye.
                 </div>
               ) : (
@@ -677,7 +677,7 @@ export function VoucherEditModal({
                           variant="ghost"
                           size="sm"
                           onClick={() => removeTransfer(tr.id)}
-                          className="text-text-3 hover:text-red-600 h-7 px-2"
+                          className="text-text-3 hover:text-danger-text h-7 px-2"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </Button>
@@ -761,7 +761,7 @@ export function VoucherEditModal({
             <div className="space-y-4 animate-in fade-in">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs font-bold text-text-3 uppercase tracking-wider">
+                  <h4 className="text-xs font-bold text-text-3 ">
                     Tours y Excursiones
                   </h4>
                   <p className="text-xs text-text-3">
@@ -781,7 +781,7 @@ export function VoucherEditModal({
               </div>
 
               {activities.length === 0 ? (
-                <div className="p-8 text-center text-xs text-text-3 border rounded-xl bg-muted/10">
+                <div className="p-8 text-center text-xs text-text-3 border rounded-xl bg-subtle">
                   No hay actividades programadas. Haz clic en &ldquo;Agregar Tour&rdquo; si el paquete incluye excursiones.
                 </div>
               ) : (
@@ -793,7 +793,7 @@ export function VoucherEditModal({
                     >
                       <div className="flex items-center justify-between border-b pb-2">
                         <span className="font-bold text-xs text-foreground flex items-center gap-2">
-                          <MapPin className="w-4 h-4 text-emerald-600" />
+                          <MapPin className="w-4 h-4 text-success-text" />
                           Tour #{idx + 1}
                         </span>
                         <Button
@@ -801,7 +801,7 @@ export function VoucherEditModal({
                           variant="ghost"
                           size="sm"
                           onClick={() => removeActivity(act.id)}
-                          className="text-text-3 hover:text-red-600 h-7 px-2"
+                          className="text-text-3 hover:text-danger-text h-7 px-2"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </Button>
@@ -884,7 +884,7 @@ export function VoucherEditModal({
           {activeTab === "checklist" && (
             <div className="space-y-4 animate-in fade-in">
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-text-3 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-text-3 ">
                   Checklist de Documentos de Viaje
                 </h4>
                 <div className="flex gap-2">
@@ -938,7 +938,7 @@ export function VoucherEditModal({
                       <button
                         type="button"
                         onClick={() => removeChecklistItem(c.id)}
-                        className="text-text-3 hover:text-red-600 transition-colors"
+                        className="text-text-3 hover:text-danger-text transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -978,7 +978,7 @@ export function VoucherEditModal({
         </div>
 
         {/* Pie de modal */}
-        <div className="flex items-center justify-between px-6 py-4 border-t bg-muted/10">
+        <div className="flex items-center justify-between px-6 py-4 border-t bg-subtle">
           <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
             Cancelar
           </Button>
@@ -987,7 +987,7 @@ export function VoucherEditModal({
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="gap-2 bg-brand text-brand-foreground hover:bg-brand/90 font-bold"
+            className="gap-2 bg-brand text-brand-foreground hover:bg-brand-hover font-bold"
           >
             {saving ? (
               <>

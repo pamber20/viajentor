@@ -255,7 +255,7 @@ export function ContactsClient() {
                   </Link>
                   <Link
                     href={`/contacts/${c.id}`}
-                    className="inline-flex h-8 items-center rounded-md border border-border px-2.5 text-xs font-semibold text-brand hover:bg-brand/10 transition-colors"
+                    className="inline-flex h-8 items-center rounded-md border border-border px-2.5 text-xs font-semibold text-brand hover:bg-brand-tint transition-colors"
                     title="Abrir ficha única 360° del cliente"
                   >
                     Ficha 360°

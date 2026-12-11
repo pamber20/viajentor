@@ -17,13 +17,12 @@ import {
   Car,
   Compass,
   ShieldCheck,
-  CheckCircle2,
-  Clock,
   Sparkles,
   Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
 import { useToast } from "@/components/ui/toast";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
@@ -197,85 +196,30 @@ export function PackagesClient() {
   }
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto">
-      <div className="p-6 max-w-7xl mx-auto space-y-6 w-full pb-12">
-        {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
-              <Package className="h-6 w-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Paquetes Turísticos
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Plantillas maestras con fechas fijas, itinerarios y servicios listos para cotizar y reutilizar
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
+    <div className="flex h-full flex-col overflow-y-auto bg-background">
+      <PageHeader
+        title="Paquetes turísticos"
+        subtitle="Catálogo maestro con múltiples salidas, itinerarios y tarifas listas para cotizar."
+        metrics={[
+          { label: "Total", value: metrics.total },
+          { label: "Activos", value: metrics.active, tone: "success" },
+          { label: "Borradores", value: metrics.drafts, tone: "warning" },
+        ]}
+        actions={
           <Button
             onClick={() => {
               setEditingPackage(null);
               setIsBuilderOpen(true);
             }}
-            className="gap-2 font-semibold shadow-sm"
+            className="gap-1.5"
           >
             <Plus className="h-4 w-4" />
-            Nuevo Paquete Turístico
+            Crear paquete
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-card border border-border rounded-xl p-4 flex items-center justify-between shadow-sm">
-          <div>
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Total Paquetes
-            </p>
-            <h3 className="text-2xl font-black text-foreground mt-1">
-              {metrics.total}
-            </h3>
-          </div>
-          <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-            <Package className="h-5 w-5" />
-          </div>
-        </div>
-
-        <div className="bg-card border border-border rounded-xl p-4 flex items-center justify-between shadow-sm">
-          <div>
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Listos para Cotizar (Activos)
-            </p>
-            <h3 className="text-2xl font-black text-emerald-600 mt-1">
-              {metrics.active}
-            </h3>
-          </div>
-          <div className="h-10 w-10 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-            <CheckCircle2 className="h-5 w-5" />
-          </div>
-        </div>
-
-        <div className="bg-card border border-border rounded-xl p-4 flex items-center justify-between shadow-sm">
-          <div>
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              En Elaboración (Borradores)
-            </p>
-            <h3 className="text-2xl font-black text-amber-600 mt-1">
-              {metrics.drafts}
-            </h3>
-          </div>
-          <div className="h-10 w-10 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center">
-            <Clock className="h-5 w-5" />
-          </div>
-        </div>
-      </div>
-
+      <div className="p-4 sm:p-6 space-y-5 w-full pb-12">
       {/* Filters and search */}
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-card p-3 rounded-xl border border-border shadow-sm">
         <div className="relative w-full sm:w-80">
@@ -302,7 +246,7 @@ export function PackagesClient() {
             variant={statusFilter === "active" ? "default" : "ghost"}
             size="sm"
             onClick={() => setStatusFilter("active")}
-            className="text-xs h-8 text-emerald-600 font-medium"
+            className="text-xs h-8 text-success-text font-medium"
           >
             Activos ({packages.filter((p) => p.status === "active").length})
           </Button>
@@ -310,7 +254,7 @@ export function PackagesClient() {
             variant={statusFilter === "draft" ? "default" : "ghost"}
             size="sm"
             onClick={() => setStatusFilter("draft")}
-            className="text-xs h-8 text-amber-600 font-medium"
+            className="text-xs h-8 text-warning-text font-medium"
           >
             Borradores ({packages.filter((p) => p.status === "draft").length})
           </Button>
@@ -318,7 +262,7 @@ export function PackagesClient() {
             variant={statusFilter === "archived" ? "default" : "ghost"}
             size="sm"
             onClick={() => setStatusFilter("archived")}
-            className="text-xs h-8 text-slate-500 font-medium"
+            className="text-xs h-8 text-text-2 font-medium"
           >
             Archivados ({packages.filter((p) => p.status === "archived").length})
           </Button>
@@ -375,7 +319,7 @@ export function PackagesClient() {
             return (
               <div
                 key={pkg.id}
-                className="bg-card border border-border rounded-xl shadow-sm hover:shadow-md hover:border-primary/40 transition-all flex flex-col justify-between overflow-hidden group"
+                className="bg-card border border-border rounded-xl shadow-sm hover:shadow-md hover:border-brand transition-all flex flex-col justify-between overflow-hidden group"
               >
                 <div className="p-5">
                   {/* Status & Code */}
@@ -383,10 +327,10 @@ export function PackagesClient() {
                     <span
                       className={`text-[11px] font-semibold uppercase px-2.5 py-0.5 rounded-full ${
                         pkg.status === "active"
-                          ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
+                          ? "bg-success-tint text-success-text border border-success-soft"
                           : pkg.status === "draft"
-                          ? "bg-amber-500/10 text-amber-600 border border-amber-500/20"
-                          : "bg-slate-500/10 text-slate-600 border border-slate-500/20"
+                          ? "bg-warning-tint text-warning-text border border-warning-soft"
+                          : "bg-muted text-text-2 border border-border"
                       }`}
                     >
                       {pkg.status === "active"
@@ -396,7 +340,7 @@ export function PackagesClient() {
                         : "Archivado"}
                     </span>
                     {(packageExpired || activeFutureDeps.length === 0) && (
-                      <span className="text-[11px] font-semibold uppercase px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-600 border border-rose-500/20">
+                      <span className="text-[11px] font-semibold uppercase px-2.5 py-0.5 rounded-full bg-danger-tint text-danger-text border border-danger-soft">
                         Vencido
                       </span>
                     )}
@@ -426,7 +370,7 @@ export function PackagesClient() {
                   )}
 
                   {/* Fechas fijas y pasajeros */}
-                  <div className="space-y-1.5 text-xs text-muted-foreground bg-muted/30 p-2.5 rounded-lg mb-3">
+                  <div className="space-y-1.5 text-xs text-muted-foreground bg-subtle p-2.5 rounded-lg mb-3">
                     {hasMultipleDepartures ? (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-1.5">
@@ -484,7 +428,7 @@ export function PackagesClient() {
                   {/* Badges de servicios incluidos */}
                   <div className="flex flex-wrap gap-1.5">
                     {services.hasFlight && (
-                      <span className="inline-flex items-center gap-1 text-[11px] bg-sky-500/10 text-sky-700 px-2 py-0.5 rounded font-medium">
+                      <span className="inline-flex items-center gap-1 text-[11px] bg-info-tint text-info-text px-2 py-0.5 rounded font-medium">
                         <Plane className="h-3 w-3" /> Vuelos
                       </span>
                     )}
@@ -494,17 +438,17 @@ export function PackagesClient() {
                       </span>
                     )}
                     {services.hasTransfers && (
-                      <span className="inline-flex items-center gap-1 text-[11px] bg-amber-500/10 text-amber-700 px-2 py-0.5 rounded font-medium">
+                      <span className="inline-flex items-center gap-1 text-[11px] bg-warning-tint text-warning-text px-2 py-0.5 rounded font-medium">
                         <Car className="h-3 w-3" /> Traslados
                       </span>
                     )}
                     {services.hasActivities && (
-                      <span className="inline-flex items-center gap-1 text-[11px] bg-emerald-500/10 text-emerald-700 px-2 py-0.5 rounded font-medium">
+                      <span className="inline-flex items-center gap-1 text-[11px] bg-success-tint text-success-text px-2 py-0.5 rounded font-medium">
                         <Compass className="h-3 w-3" /> Tours
                       </span>
                     )}
                     {services.hasAssistance && (
-                      <span className="inline-flex items-center gap-1 text-[11px] bg-rose-500/10 text-rose-700 px-2 py-0.5 rounded font-medium">
+                      <span className="inline-flex items-center gap-1 text-[11px] bg-danger-tint text-danger-text px-2 py-0.5 rounded font-medium">
                         <ShieldCheck className="h-3 w-3" /> Asistencia Seguro
                       </span>
                     )}
@@ -512,7 +456,7 @@ export function PackagesClient() {
                 </div>
 
                 {/* Precios y Botones */}
-                <div className="p-4 bg-muted/20 border-t border-border flex flex-col gap-3">
+                <div className="p-4 bg-subtle border-t border-border flex flex-col gap-3">
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="text-[10px] text-muted-foreground uppercase font-semibold">
@@ -579,7 +523,7 @@ export function PackagesClient() {
                       size="sm"
                       onClick={() => setDeletePackageId(pkg.id)}
                       title="Eliminar paquete"
-                      className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      className="h-8 w-8 p-0 text-destructive hover:bg-danger-tint hover:text-destructive"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -618,7 +562,7 @@ export function PackagesClient() {
                       setQuoteDepartureModalPkg(null);
                       handleQuoteWithPackage(target, dep.id);
                     }}
-                    className="w-full flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3 text-left hover:border-primary hover:bg-primary/5 transition-all"
+                    className="w-full flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3 text-left hover:border-primary hover:bg-brand-tint transition-all"
                   >
                     <div>
                       <div className="text-xs font-bold text-foreground">

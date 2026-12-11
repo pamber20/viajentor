@@ -57,10 +57,10 @@ import { useToast } from "@/components/ui/toast";
 
 const BOOKING_STATUSES: { value: BookingStatus; label: string; color: string }[] = [
   { value: "pending", label: "Pendiente de Reserva", color: "bg-warning-tint text-warning-text border-warning-soft" },
-  { value: "confirmed", label: "Confirmada", color: "bg-blue-500/10 text-blue-500 border-blue-500/20" },
+  { value: "confirmed", label: "Confirmada", color: "bg-info-tint text-blue-500 border-info-soft" },
   { value: "emitted", label: "Emitida", color: "bg-indigo-500/10 text-indigo-500 border-indigo-500/20" },
-  { value: "operating", label: "En Operación", color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" },
-  { value: "completed", label: "Viaje Finalizado", color: "bg-brand-soft text-brand-text border-brand/20" },
+  { value: "operating", label: "En Operación", color: "bg-success-tint text-success-text border-success-soft" },
+  { value: "completed", label: "Viaje Finalizado", color: "bg-brand-soft text-brand-text border-brand-soft" },
   { value: "cancelled", label: "Cancelada", color: "bg-danger-tint text-danger-text border-danger-soft" },
 ];
 
@@ -896,7 +896,7 @@ export function TripDrawer({
               variant="outline"
               disabled={downloadingBookingPdf}
               onClick={() => void handleDownloadBookingPdf()}
-              className="h-8 px-2.5 text-xs text-brand border-brand/30 hover:bg-brand-soft disabled:opacity-60"
+              className="h-8 px-2.5 text-xs text-brand border-brand-soft hover:bg-brand-soft disabled:opacity-60"
               title="Descargar Itinerario y Reserva en PDF"
             >
               {downloadingBookingPdf ? (
@@ -958,12 +958,12 @@ export function TripDrawer({
         </header>
 
         {/* Contenedor con Scroll Unificado para Resumen y Pestañas */}
-        <div className="flex-1 overflow-y-auto min-h-0 bg-muted/15">
+        <div className="flex-1 overflow-y-auto min-h-0 bg-subtle">
           {/* Sección de Resumen (Expandible / Colapsable) */}
-          <div className="border-b bg-muted/20 p-4 sm:p-5 space-y-3">
+          <div className="border-b bg-subtle p-4 sm:p-5 space-y-3">
             {/* Barra compacta cuando la sección está colapsada */}
             {!showOverview && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-2.5 px-3.5 text-xs shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-2.5 px-3.5 text-xs shadow-sm">
                 <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-text-2">
                   <span className="font-bold text-foreground flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5 text-brand shrink-0" />
@@ -987,7 +987,7 @@ export function TripDrawer({
                     </span>
                     <span className="text-text-3">•</span>
                     <span className="text-text-3">
-                      Saldo Pendiente: <strong className="text-amber-600 font-extrabold">{formatCurrency(balanceRemaining, quote.currency)}</strong>
+                      Saldo Pendiente: <strong className="text-warning-text font-extrabold">{formatCurrency(balanceRemaining, quote.currency)}</strong>
                     </span>
                   </div>
                   <button
@@ -1008,7 +1008,7 @@ export function TripDrawer({
                 {/* Info bar with destination, dates and customer info */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-card p-3 rounded-xl border text-xs">
                   <div>
-                    <span className="text-[10px] font-bold text-text-3 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-text-3 block">
                       Destino
                     </span>
                     <span className="font-semibold text-foreground flex items-center gap-1 mt-0.5 truncate">
@@ -1017,7 +1017,7 @@ export function TripDrawer({
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-text-3 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-text-3 block">
                       Salida y Noches
                     </span>
                     <span className="font-semibold text-foreground mt-0.5 block">
@@ -1025,7 +1025,7 @@ export function TripDrawer({
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-text-3 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-text-3 block">
                       Contacto Principal
                     </span>
                     <span className="font-semibold text-foreground mt-0.5 block truncate">
@@ -1033,7 +1033,7 @@ export function TripDrawer({
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-text-3 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-text-3 block">
                       Pasajeros
                     </span>
                     <span className="font-semibold text-foreground mt-0.5 block">
@@ -1046,7 +1046,7 @@ export function TripDrawer({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="rounded-xl border bg-card p-3.5 space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-text-3">
+                      <span className="text-[10px] font-bold text-text-3">
                         Total del Viaje
                       </span>
                       <DollarSign className="h-4 w-4 text-emerald-500" />
@@ -1054,19 +1054,19 @@ export function TripDrawer({
                     <span className="text-xl font-extrabold text-foreground block">
                       {formatCurrency(quote.totals.finalTotal, quote.currency)}
                     </span>
-                    <span className="text-[11px] text-emerald-600 font-semibold block">
+                    <span className="text-[11px] text-success-text font-semibold block">
                       Inversión confirmada
                     </span>
                   </div>
 
                   <div className="rounded-xl border bg-card p-3.5 space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-text-3">
+                      <span className="text-[10px] font-bold text-text-3">
                         Saldo Pendiente
                       </span>
                       <AlertCircle className="h-4 w-4 text-amber-500" />
                     </div>
-                    <span className="text-xl font-extrabold text-amber-600 block">
+                    <span className="text-xl font-extrabold text-warning-text block">
                       {formatCurrency(balanceRemaining, quote.currency)}
                     </span>
                     <div className="w-full bg-muted h-1.5 rounded-full overflow-hidden mt-1.5">
@@ -1079,7 +1079,7 @@ export function TripDrawer({
 
                   <div className="rounded-xl border bg-card p-3.5 space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-text-3">
+                      <span className="text-[10px] font-bold text-text-3">
                         Por Programar
                       </span>
                       <Clock className="h-4 w-4 text-brand" />
@@ -1147,7 +1147,7 @@ export function TripDrawer({
           </div>
 
           {/* Navigation Tabs (Sticky en el top del scroll) */}
-          <div className="sticky top-0 z-30 bg-card border-b shadow-xs px-3 sm:px-6 py-2.5">
+          <div className="sticky top-0 z-30 bg-card border-b shadow-sm px-3 sm:px-6 py-2.5">
             <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
               {[
                 { id: "amortization", label: "Plan Amortización", icon: Calendar },
@@ -1164,10 +1164,10 @@ export function TripDrawer({
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                    className={`flex items-center gap-1.5 py-1.5 px-3.5 sm:px-4 rounded-full text-xs font-bold uppercase tracking-wider transition shrink-0 whitespace-nowrap ${
+                    className={`flex items-center gap-1.5 py-1.5 px-3.5 sm:px-4 rounded-full text-xs font-bold transition shrink-0 whitespace-nowrap ${
                       isSelected
-                        ? "bg-slate-800 text-white shadow-xs dark:bg-slate-200 dark:text-slate-900"
-                        : "text-text-3 hover:text-foreground hover:bg-muted/60"
+                        ? "bg-slate-800 text-white shadow-sm dark:bg-slate-200 dark:text-slate-900"
+                        : "text-text-3 hover:text-foreground hover:bg-accent"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -1194,7 +1194,7 @@ export function TripDrawer({
                         Cronograma de Amortización & Cuotas
                       </h3>
                       {hasExistingPayments && (
-                        <span className="inline-flex items-center gap-1 text-[10px] text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded font-semibold">
+                        <span className="inline-flex items-center gap-1 text-[10px] text-warning-text bg-warning-tint border border-warning-soft px-2 py-0.5 rounded font-semibold">
                           <AlertCircle className="h-3 w-3" />
                           Abonos activos: plan automático protegido
                         </span>
@@ -1245,7 +1245,7 @@ export function TripDrawer({
 
               {/* Installments List */}
               {liveInstallments.length === 0 ? (
-                <div className="rounded-2xl border-2 border-dashed border-border/80 p-8 text-center text-xs text-text-3 font-medium bg-muted/10">
+                <div className="rounded-2xl border-2 border-dashed border-border/80 p-8 text-center text-xs text-text-3 font-medium bg-subtle">
                   Sin plan de cuotas registrado. Genera un plan automático o agrega cuotas manuales.
                 </div>
               ) : (
@@ -1262,10 +1262,10 @@ export function TripDrawer({
                         key={inst.id}
                         className={`flex items-center justify-between rounded-xl border p-3.5 text-xs transition ${
                           isPaid
-                            ? "bg-emerald-500/5 border-emerald-500/30"
+                            ? "bg-emerald-500/5 border-success-soft"
                             : isPartial
-                            ? "bg-amber-500/5 border-amber-500/30"
-                            : "bg-card border-border/70 shadow-2xs"
+                            ? "bg-amber-500/5 border-warning-soft"
+                            : "bg-card border-border/70 shadow-sm"
                         }`}
                       >
                         <div className="space-y-1">
@@ -1276,9 +1276,9 @@ export function TripDrawer({
                             <span
                               className={`rounded px-2 py-0.5 text-[10px] font-bold border ${
                                 isPaid
-                                  ? "bg-emerald-500/20 text-emerald-600 border-emerald-500/30 flex items-center gap-1"
+                                  ? "bg-success-tint text-success-text border-success-soft flex items-center gap-1"
                                   : isPartial
-                                  ? "bg-amber-500/20 text-amber-600 border-amber-500/30"
+                                  ? "bg-warning-tint text-warning-text border-warning-soft"
                                   : "bg-muted text-text-3 border-transparent"
                               }`}
                             >
@@ -1302,7 +1302,7 @@ export function TripDrawer({
                               {formatCurrency(inst.amount, quote.currency)}
                             </span>
                             {isPartial && paidForThis > 0 && (
-                              <span className="text-[10px] text-amber-600 font-bold block">
+                              <span className="text-[10px] text-warning-text font-bold block">
                                 Restan: {formatCurrency(Math.max(0, inst.amount - paidForThis), quote.currency)}
                               </span>
                             )}
@@ -1312,7 +1312,7 @@ export function TripDrawer({
                             <Button
                               size="sm"
                               variant="outline"
-                              className="h-7 text-xs border-emerald-500/30 text-emerald-600 hover:bg-emerald-50"
+                              className="h-7 text-xs border-success-soft text-success-text hover:bg-success-tint"
                               onClick={() => {
                                 setTargetedInstallmentId(inst.id);
                                 const remainingForThis = Math.max(0, inst.amount - paidForThis);
@@ -1346,7 +1346,7 @@ export function TripDrawer({
             <div className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-md space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600">
+                  <div className="rounded-lg bg-success-tint p-2 text-success-text">
                     <DollarSign className="h-5 w-5" />
                   </div>
                   <div>
@@ -1373,7 +1373,7 @@ export function TripDrawer({
               </div>
 
               {payments.length === 0 ? (
-                <div className="rounded-2xl border-2 border-dashed border-border/80 p-8 text-center text-xs text-text-3 font-medium bg-muted/10">
+                <div className="rounded-2xl border-2 border-dashed border-border/80 p-8 text-center text-xs text-text-3 font-medium bg-subtle">
                   Sin abonos registrados. Haz clic en &ldquo;Nuevo Abono&rdquo; para registrar el primer pago.
                 </div>
               ) : (
@@ -1381,7 +1381,7 @@ export function TripDrawer({
                   {payments.map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between rounded-xl border bg-card p-3.5 text-xs shadow-2xs hover:border-brand/30 transition"
+                      className="flex items-center justify-between rounded-xl border bg-card p-3.5 text-xs shadow-sm hover:border-brand transition"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -1447,15 +1447,15 @@ export function TripDrawer({
 
               {/* Sub-barra: Lista de pasajeros y cotizado */}
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="font-extrabold text-xs uppercase tracking-wider text-foreground">
+                <h3 className="font-extrabold text-xs text-foreground">
                   LISTA DE PASAJEROS ({travelers.length})
                 </h3>
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold bg-muted/40 border px-3 py-1 rounded-full">
-                    <span className="text-[10px] font-bold text-text-3 uppercase tracking-wider mr-1">Cotizado:</span>
+                  <div className="flex items-center gap-1.5 text-xs font-semibold bg-muted border px-3 py-1 rounded-full">
+                    <span className="text-[10px] font-bold text-text-3 mr-1">Cotizado:</span>
                     <span className="text-foreground">{quote.passengers} Adultos</span>
                     {quote.childPassengers > 0 && (
-                      <span className="text-emerald-600 font-bold ml-1">
+                      <span className="text-success-text font-bold ml-1">
                         {quote.childPassengers} Niño{quote.childPassengers > 1 ? "s" : ""}
                       </span>
                     )}
@@ -1488,7 +1488,7 @@ export function TripDrawer({
 
               {/* Travelers List or Empty State */}
               {travelers.length === 0 ? (
-                <div className="rounded-2xl border-2 border-dashed border-border/80 p-10 text-center text-xs text-text-3 font-medium bg-muted/10">
+                <div className="rounded-2xl border-2 border-dashed border-border/80 p-10 text-center text-xs text-text-3 font-medium bg-subtle">
                   No se han registrado pasajeros en esta reserva.
                 </div>
               ) : (
@@ -1496,7 +1496,7 @@ export function TripDrawer({
                   {travelers.map((t, idx) => (
                     <div
                       key={t.id}
-                      className="flex items-center justify-between rounded-xl border bg-card p-3.5 text-xs shadow-2xs hover:border-brand/30 transition"
+                      className="flex items-center justify-between rounded-xl border bg-card p-3.5 text-xs shadow-sm hover:border-brand transition"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -1514,7 +1514,7 @@ export function TripDrawer({
                           {t.phone ? `Tel: ${t.phone}` : ""} {t.email ? `· ${t.email}` : ""} {t.originCity ? `· Origen: ${t.originCity}` : ""}
                         </p>
                         {t.observations && (
-                          <p className="text-[11px] text-amber-600 font-medium italic">
+                          <p className="text-[11px] text-warning-text font-medium italic">
                             ⚠️ {t.observations}
                           </p>
                         )}
@@ -1548,9 +1548,9 @@ export function TripDrawer({
               )}
 
               {/* Tarjeta inferior para registrar nuevo pasajero tal como en la imagen */}
-              <div className="rounded-2xl border border-border/80 bg-muted/15 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="rounded-2xl border border-border/80 bg-subtle p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div>
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-text-2 block">
+                  <span className="text-[11px] font-extrabold text-text-2 block">
                     Registrar Nuevo Pasajero
                   </span>
                   <p className="text-xs text-text-3 mt-0.5">
@@ -1600,27 +1600,27 @@ export function TripDrawer({
 
               {/* Métricas Proveedores */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="rounded-xl border bg-muted/20 p-3 space-y-0.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-text-3 block">
+                <div className="rounded-xl border bg-subtle p-3 space-y-0.5">
+                  <span className="text-[10px] font-bold text-text-3 block">
                     Costo Neto Total
                   </span>
                   <span className="text-lg font-extrabold text-foreground block">
                     {formatCurrency(totalSupplierCost, quote.currency)}
                   </span>
                 </div>
-                <div className="rounded-xl border bg-emerald-500/10 border-emerald-500/20 p-3 space-y-0.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 block">
+                <div className="rounded-xl border bg-success-tint border-success-soft p-3 space-y-0.5">
+                  <span className="text-[10px] font-bold text-success-text block">
                     Total Pagado Proveedores
                   </span>
-                  <span className="text-lg font-extrabold text-emerald-600 block">
+                  <span className="text-lg font-extrabold text-success-text block">
                     {formatCurrency(totalSupplierPaid, quote.currency)}
                   </span>
                 </div>
-                <div className="rounded-xl border bg-amber-500/10 border-amber-500/20 p-3 space-y-0.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 block">
+                <div className="rounded-xl border bg-warning-tint border-warning-soft p-3 space-y-0.5">
+                  <span className="text-[10px] font-bold text-warning-text block">
                     Saldo Pendiente Pagar
                   </span>
-                  <span className="text-lg font-extrabold text-amber-600 block">
+                  <span className="text-lg font-extrabold text-warning-text block">
                     {formatCurrency(totalSupplierPending, quote.currency)}
                   </span>
                 </div>
@@ -1628,7 +1628,7 @@ export function TripDrawer({
 
               {/* Lista de Items y Liquidación */}
               {supplierItems.length === 0 ? (
-                <div className="rounded-2xl border-2 border-dashed border-border/80 p-8 text-center text-xs text-text-3 font-medium bg-muted/10">
+                <div className="rounded-2xl border-2 border-dashed border-border/80 p-8 text-center text-xs text-text-3 font-medium bg-subtle">
                   No hay servicios con costos asociados en el itinerario.
                 </div>
               ) : (
@@ -1640,8 +1640,8 @@ export function TripDrawer({
                         key={it.id}
                         className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border p-3.5 text-xs transition ${
                           isPaid
-                            ? "bg-emerald-500/5 border-emerald-500/20"
-                            : "bg-card border-border/70 shadow-2xs"
+                            ? "bg-emerald-500/5 border-success-soft"
+                            : "bg-card border-border/70 shadow-sm"
                         }`}
                       >
                         <div className="space-y-1">
@@ -1652,8 +1652,8 @@ export function TripDrawer({
                             <span
                               className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                                 isPaid
-                                  ? "bg-emerald-500/20 text-emerald-600"
-                                  : "bg-amber-500/20 text-amber-600"
+                                  ? "bg-success-tint text-success-text"
+                                  : "bg-warning-tint text-warning-text"
                               }`}
                             >
                               {isPaid ? "PAGADO" : "PENDIENTE DE PAGO"}
@@ -1663,7 +1663,7 @@ export function TripDrawer({
                             Proveedor: <strong>{it.provider || "Sin proveedor asignado"}</strong>
                           </p>
                           {isPaid && (
-                            <p className="text-[11px] text-emerald-600 font-medium">
+                            <p className="text-[11px] text-success-text font-medium">
                               Pagado el {it.supplierPaymentDate} vía {it.supplierPaymentMethod}{" "}
                               {it.supplierPaymentReference ? `(Ref: ${it.supplierPaymentReference})` : ""}
                             </p>
@@ -1733,13 +1733,13 @@ export function TripDrawer({
 
               {/* Localizadores por Ítem del Itinerario */}
               <div className="space-y-2.5">
-                <span className="text-xs font-bold text-text-2 block uppercase tracking-wider">
+                <span className="text-xs font-bold text-text-2 block ">
                   Localizadores / PNRs por Servicio:
                 </span>
                 {allItineraryItems.map((it) => (
                   <div
                     key={it.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border bg-muted/20 p-3 text-xs"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border bg-subtle p-3 text-xs"
                   >
                     <div className="min-w-0 flex-1">
                       <span className="font-bold text-foreground">
@@ -1831,17 +1831,17 @@ export function TripDrawer({
                 </div>
 
                 {voucher ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3.5 py-1 font-mono text-xs font-bold text-success-text border border-emerald-500/20">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3.5 py-1 font-mono text-xs font-bold text-success-text border border-success-soft">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     {voucher.voucherNumber}
                   </span>
                 ) : isFullyPaid ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 px-3.5 py-1 text-xs font-bold text-blue-600">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-info-tint border border-info-soft px-3.5 py-1 text-xs font-bold text-info-text">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Listo para emisión (100% Pagado)
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 px-3.5 py-1 text-xs font-bold text-amber-600">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-tint border border-warning-soft px-3.5 py-1 text-xs font-bold text-warning-text">
                     <AlertCircle className="h-3.5 w-3.5" />
                     Requiere Pago Total (Pendiente {formatCurrency(balanceRemaining, quote.currency)})
                   </span>
@@ -1849,23 +1849,23 @@ export function TripDrawer({
               </div>
 
               {!isFullyPaid && (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-900 space-y-1.5">
-                  <div className="flex items-center gap-2 font-bold text-amber-950">
-                    <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
+                <div className="rounded-xl border border-warning-soft bg-warning-tint p-4 text-xs text-warning-text space-y-1.5">
+                  <div className="flex items-center gap-2 font-bold text-warning-text">
+                    <AlertCircle className="h-4 w-4 text-warning-text shrink-0" />
                     <span>Gestión de Vouchers Bloqueada</span>
                   </div>
                   <p>
                     Los vouchers oficiales de servicios solo se pueden gestionar y emitir una vez la reserva haya sido pagada en su totalidad por el cliente.
                   </p>
-                  <p className="font-semibold text-amber-950">
+                  <p className="font-semibold text-warning-text">
                     Total Pagado: {formatCurrency(totalPaid, quote.currency)} de {formatCurrency(quote.totals.finalTotal, quote.currency)} · Saldo Pendiente: {formatCurrency(balanceRemaining, quote.currency)}
                   </p>
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="space-y-2 rounded-xl bg-muted/20 border border-border/70 p-4">
-                  <p className="font-bold text-foreground text-xs uppercase tracking-wider text-text-2">Detalle del viaje amparado</p>
+                <div className="space-y-2 rounded-xl bg-subtle border border-border/70 p-4">
+                  <p className="font-bold text-foreground text-xs text-text-2">Detalle del viaje amparado</p>
                   <div className="space-y-1.5 text-text-2">
                     <p><strong>Destino:</strong> {quote.destination}</p>
                     <p><strong>Titular:</strong> {quote.clientName}</p>
@@ -1874,8 +1874,8 @@ export function TripDrawer({
                   </div>
                 </div>
 
-                <div className="space-y-2 rounded-xl bg-muted/20 border border-border/70 p-4">
-                  <p className="font-bold text-foreground text-xs uppercase tracking-wider text-text-2">Servicios en el voucher</p>
+                <div className="space-y-2 rounded-xl bg-subtle border border-border/70 p-4">
+                  <p className="font-bold text-foreground text-xs text-text-2">Servicios en el voucher</p>
                   <div className="space-y-1.5 text-text-2">
                     <p>
                       <strong>Alojamiento:</strong>{" "}
@@ -1923,7 +1923,7 @@ export function TripDrawer({
                         onClick={handleCopyVoucherText}
                         className="gap-1.5"
                       >
-                        <MessageCircle className="h-4 w-4 text-emerald-600" />
+                        <MessageCircle className="h-4 w-4 text-success-text" />
                         <span>Copiar para WhatsApp</span>
                       </Button>
                     </>
@@ -2032,7 +2032,7 @@ export function TripDrawer({
           >
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-info-tint text-info-text">
                   <UserPlus className="h-5 w-5" />
                 </div>
                 <div>

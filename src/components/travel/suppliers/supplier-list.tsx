@@ -30,6 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
 import type { TravelSupplier, TravelSupplierType } from "@/lib/travel/types";
 import { SupplierModal } from "./supplier-modal";
 import { ImportSuppliersModal } from "./import-suppliers-modal";
@@ -40,10 +41,10 @@ const TYPE_CONFIG: Record<
   TravelSupplierType,
   { label: string; icon: typeof Building2; color: string }
 > = {
-  hotel: { label: "Hotel", icon: Hotel, color: "text-blue-500 bg-blue-500/10 border-blue-500/20" },
-  airline: { label: "Aerolínea", icon: Plane, color: "text-sky-500 bg-sky-500/10 border-sky-500/20" },
-  operator: { label: "Operador", icon: Users, color: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20" },
-  transport: { label: "Transporte", icon: Truck, color: "text-amber-500 bg-amber-500/10 border-amber-500/20" },
+  hotel: { label: "Hotel", icon: Hotel, color: "text-blue-500 bg-info-tint border-info-soft" },
+  airline: { label: "Aerolínea", icon: Plane, color: "text-sky-500 bg-info-tint border-info-soft" },
+  operator: { label: "Operador", icon: Users, color: "text-emerald-500 bg-success-tint border-success-soft" },
+  transport: { label: "Transporte", icon: Truck, color: "text-amber-500 bg-warning-tint border-warning-soft" },
   insurance: { label: "Asistencia", icon: Shield, color: "text-violet-500 bg-violet-500/10 border-violet-500/20" },
   other: { label: "Otro", icon: Building2, color: "text-gray-500 bg-gray-500/10 border-gray-500/20" },
 };
@@ -210,7 +211,7 @@ export function SupplierListClient() {
     return (
       <th
         onClick={() => handleSort(field)}
-        className={`px-4 py-3 cursor-pointer select-none hover:bg-muted/60 transition-colors text-xs font-bold text-text-2 ${
+        className={`px-4 py-3 cursor-pointer select-none hover:bg-accent transition-colors text-xs font-bold text-text-2 ${
           align === "right"
             ? "text-right"
             : align === "center"
@@ -244,34 +245,30 @@ export function SupplierListClient() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-[19px] font-bold tracking-tight">Proveedores Turísticos</h1>
-            <Badge variant="outline" className="text-xs">
-              {suppliers.length} {suppliers.length === 1 ? "proveedor" : "proveedores"}
-            </Badge>
-          </div>
-          <p className="text-xs text-text-3 mt-0.5">
-            Catálogo comercial de hoteles, aerolíneas, operadores receptivos y convenios de la agencia.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => setIsImportOpen(true)}>
-            <Upload className="mr-1.5 h-4 w-4" />
-            Importar CSV
-          </Button>
-          <Button onClick={() => setModalSupplier(null)}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            Nuevo Proveedor
-          </Button>
-        </div>
-      </header>
+      <PageHeader
+        title="Proveedores turísticos"
+        subtitle="Catálogo de hoteles, aerolíneas, operadores receptivos y convenios de la agencia."
+        badge={
+          <Badge variant="outline" className="text-xs tabular-nums">
+            {suppliers.length} {suppliers.length === 1 ? "proveedor" : "proveedores"}
+          </Badge>
+        }
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setIsImportOpen(true)}>
+              <Upload className="mr-1.5 h-4 w-4" />
+              Importar CSV
+            </Button>
+            <Button onClick={() => setModalSupplier(null)}>
+              <Plus className="mr-1.5 h-4 w-4" />
+              Agregar proveedor
+            </Button>
+          </>
+        }
+      />
 
       {/* Filters and search */}
-      <div className="flex flex-col gap-3 border-b bg-muted/20 px-4 py-3 sm:px-6">
+      <div className="flex flex-col gap-3 border-b bg-subtle px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[240px] max-w-md">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-text-3" />
@@ -301,7 +298,7 @@ export function SupplierListClient() {
                 onClick={() => handleViewModeChange("list")}
                 className={`p-1.5 rounded-md transition ${
                   viewMode === "list"
-                    ? "bg-brand text-brand-fg shadow-2xs"
+                    ? "bg-brand text-brand-fg shadow-sm"
                     : "text-text-3 hover:text-foreground"
                 }`}
                 title="Vista Lista (Tabla ordenable)"
@@ -313,7 +310,7 @@ export function SupplierListClient() {
                 onClick={() => handleViewModeChange("grid")}
                 className={`p-1.5 rounded-md transition ${
                   viewMode === "grid"
-                    ? "bg-brand text-brand-fg shadow-2xs"
+                    ? "bg-brand text-brand-fg shadow-sm"
                     : "text-text-3 hover:text-foreground"
                 }`}
                 title="Vista Cuadrícula"
@@ -331,7 +328,7 @@ export function SupplierListClient() {
             onClick={() => setSelectedType("all")}
             className={`rounded-full px-3 py-1 text-xs font-medium transition ${
               selectedType === "all"
-                ? "bg-brand text-brand-fg font-semibold shadow-xs"
+                ? "bg-brand text-brand-fg font-semibold shadow-sm"
                 : "bg-card text-text-2 border hover:bg-accent"
             }`}
           >
@@ -358,7 +355,7 @@ export function SupplierListClient() {
                 onClick={() => setSelectedType(t)}
                 className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border transition ${
                   isSelected
-                    ? "bg-brand text-brand-fg font-semibold shadow-xs"
+                    ? "bg-brand text-brand-fg font-semibold shadow-sm"
                     : "bg-card text-text-2 hover:bg-accent"
                 }`}
               >
@@ -391,9 +388,9 @@ export function SupplierListClient() {
           />
         ) : viewMode === "list" ? (
           /* Vista Tabla / Lista con ordenamiento por columnas */
-          <div className="overflow-x-auto rounded-xl border bg-card shadow-xs">
+          <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
             <table className="w-full text-left text-xs">
-              <thead className="bg-muted/40 text-text-2 font-bold uppercase tracking-wider border-b">
+              <thead className="bg-muted text-text-2 font-bold border-b">
                 <tr>
                   {renderSortHeader("Proveedor", "name")}
                   {renderSortHeader("Tipo de Servicio", "type")}
@@ -413,7 +410,7 @@ export function SupplierListClient() {
                   return (
                     <tr
                       key={s.id}
-                      className="hover:bg-muted/30 transition-colors"
+                      className="hover:bg-accent transition-colors"
                     >
                       {/* Proveedor / Nombre */}
                       <td className="px-4 py-3.5">
@@ -587,7 +584,7 @@ export function SupplierListClient() {
               return (
                 <div
                   key={s.id}
-                  className="flex flex-col justify-between rounded-xl border bg-card p-4 shadow-xs transition hover:shadow-sm"
+                  className="flex flex-col justify-between rounded-xl border bg-card p-4 shadow-sm transition hover:shadow-sm"
                 >
                   <div className="space-y-3">
                     {/* Top bar with Badge & Active status */}
@@ -644,7 +641,7 @@ export function SupplierListClient() {
 
                     {/* Contact Details */}
                     {(s.contact?.name || s.contact?.phone || s.contact?.email) && (
-                      <div className="rounded-md bg-muted/40 p-2.5 text-xs space-y-1">
+                      <div className="rounded-md bg-muted p-2.5 text-xs space-y-1">
                         {s.contact?.name && (
                           <p className="font-semibold text-text-2 truncate">
                             {s.contact.name}

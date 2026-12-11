@@ -6,8 +6,6 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  CreditCard,
-  DollarSign,
   FileDown,
   Loader2,
   MapPin,
@@ -16,12 +14,12 @@ import {
   Search,
   Trash2,
   TrendingUp,
-  Wallet,
   X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
 import { formatCurrency } from "@/lib/travel/pricing";
 import type { TravelQuoteDto } from "@/server/travel/quotes";
 import type { TravelPaymentDto } from "@/server/travel/trips";
@@ -283,98 +281,49 @@ export function PaymentsClient() {
   }
 
   return (
-    <div className="space-y-6 p-4 md:p-6 max-w-7xl mx-auto">
-      {/* Cabecera Principal */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b pb-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
-              <Wallet className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
-                Abonos, Cartera & Finanzas
-              </h1>
-              <p className="text-xs text-text-3 md:text-sm">
-                Control de abonos de clientes, recibos de caja, alertas de viaje y liquidación de comisiones.
-              </p>
-            </div>
+    <div className="flex h-full flex-col overflow-y-auto bg-background">
+      <PageHeader
+        title="Abonos y cartera"
+        subtitle="Control de abonos de clientes, recibos de caja, alertas de salida y comisiones."
+        metrics={[
+          { label: "Recaudado", value: formatCurrency(metrics.totalCollected), tone: "success" },
+          { label: "Por cobrar", value: formatCurrency(metrics.totalPendingReceivable), tone: "brand" },
+          {
+            label: "Salidas < 15 días con saldo",
+            value: metrics.tripsCloseWithDebt,
+            tone: metrics.tripsCloseWithDebt > 0 ? "danger" : "default",
+          },
+          { label: "Comisiones estimadas", value: formatCurrency(metrics.totalCommissions) },
+        ]}
+        actions={
+          <div className="flex items-center rounded-lg border border-border bg-muted p-0.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab("abonos")}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                activeTab === "abonos"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-text-3 hover:text-foreground"
+              }`}
+            >
+              Abonos y cartera
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("comisiones")}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                activeTab === "comisiones"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-text-3 hover:text-foreground"
+              }`}
+            >
+              Comisiones
+            </button>
           </div>
-        </div>
+        }
+      />
 
-        {/* Selector de Pestaña */}
-        <div className="flex items-center rounded-xl border bg-muted/50 p-1">
-          <button
-            onClick={() => setActiveTab("abonos")}
-            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
-              activeTab === "abonos"
-                ? "bg-card text-brand shadow-sm"
-                : "text-text-3 hover:text-foreground"
-            }`}
-          >
-            Control de Abonos y Cartera
-          </button>
-          <button
-            onClick={() => setActiveTab("comisiones")}
-            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
-              activeTab === "comisiones"
-                ? "bg-card text-brand shadow-sm"
-                : "text-text-3 hover:text-foreground"
-            }`}
-          >
-            Reporte de Comisiones
-          </button>
-        </div>
-      </div>
-
-      {/* Tarjetas KPI Superiores */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-        <div className="rounded-2xl border bg-card p-4 shadow-sm">
-          <div className="flex items-center justify-between text-text-3 mb-1.5">
-            <span className="text-xs font-medium uppercase tracking-wider">Total Recaudado</span>
-            <DollarSign className="h-4 w-4 text-emerald-500" />
-          </div>
-          <p className="text-xl font-extrabold text-foreground md:text-2xl">
-            {formatCurrency(metrics.totalCollected)}
-          </p>
-          <span className="text-[11px] text-text-3">En todas las reservas</span>
-        </div>
-
-        <div className="rounded-2xl border bg-card p-4 shadow-sm">
-          <div className="flex items-center justify-between text-text-3 mb-1.5">
-            <span className="text-xs font-medium uppercase tracking-wider">Cartera por Cobrar</span>
-            <CreditCard className="h-4 w-4 text-brand" />
-          </div>
-          <p className="text-xl font-extrabold text-foreground md:text-2xl">
-            {formatCurrency(metrics.totalPendingReceivable)}
-          </p>
-          <span className="text-[11px] text-text-3">Saldos pendientes</span>
-        </div>
-
-        <div className="rounded-2xl border bg-card p-4 shadow-sm">
-          <div className="flex items-center justify-between text-text-3 mb-1.5">
-            <span className="text-xs font-medium uppercase tracking-wider">Salidas &lt;15 Días</span>
-            <AlertCircle className={`h-4 w-4 ${metrics.tripsCloseWithDebt > 0 ? "text-danger" : "text-text-3"}`} />
-          </div>
-          <p className="text-xl font-extrabold text-foreground md:text-2xl">
-            {metrics.tripsCloseWithDebt}
-          </p>
-          <span className={`text-[11px] font-semibold ${metrics.tripsCloseWithDebt > 0 ? "text-danger" : "text-text-3"}`}>
-            {metrics.tripsCloseWithDebt > 0 ? "Viajes con saldo pendiente" : "Sin alertas urgentes"}
-          </span>
-        </div>
-
-        <div className="rounded-2xl border bg-card p-4 shadow-sm">
-          <div className="flex items-center justify-between text-text-3 mb-1.5">
-            <span className="text-xs font-medium uppercase tracking-wider">Comisiones Ganadas</span>
-            <TrendingUp className="h-4 w-4 text-indigo-500" />
-          </div>
-          <p className="text-xl font-extrabold text-foreground md:text-2xl">
-            {formatCurrency(metrics.totalCommissions)}
-          </p>
-          <span className="text-[11px] text-text-3">Ingresos estimados</span>
-        </div>
-      </div>
+      <div className="p-4 sm:p-6 space-y-5 w-full">
 
       {/* PESTAÑA 1: CONTROL DE ABONOS Y CARTERA */}
       {activeTab === "abonos" && (
@@ -430,7 +379,7 @@ export function PaymentsClient() {
                       className={`cursor-pointer rounded-2xl border p-4 transition-all duration-150 ${
                         isSelected
                           ? "bg-card border-brand shadow-sm ring-1 ring-brand"
-                          : "bg-card/60 hover:bg-card border-border hover:border-brand/40"
+                          : "bg-card hover:bg-card border-border hover:border-brand"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -484,7 +433,7 @@ export function PaymentsClient() {
                         </div>
                         <div className="flex justify-between text-[11px] pt-0.5">
                           <span className="text-text-3">Saldo:</span>
-                          <span className={`font-bold ${balance > 0 ? "text-amber-600 dark:text-amber-400" : "text-emerald-600"}`}>
+                          <span className={`font-bold ${balance > 0 ? "text-warning-text" : "text-success-text"}`}>
                             {balance > 0 ? formatCurrency(balance, quote.currency) : "¡Paz y Salvo!"}
                           </span>
                         </div>
@@ -539,21 +488,21 @@ export function PaymentsClient() {
 
                 {/* Resumen Financiero en Mini Tarjetas */}
                 <div className="grid grid-cols-3 gap-3">
-                  <div className="rounded-xl border bg-muted/30 p-3 text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-text-3">Total del Viaje</span>
+                  <div className="rounded-xl border bg-subtle p-3 text-center">
+                    <span className="text-[10px] font-bold text-text-3">Total del Viaje</span>
                     <p className="text-base font-extrabold text-foreground mt-0.5">
                       {formatCurrency(selectedQuoteFinancials.total, selectedQuote.currency)}
                     </p>
                   </div>
-                  <div className="rounded-xl border bg-emerald-500/10 border-emerald-500/20 p-3 text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Total Abonado</span>
-                    <p className="text-base font-extrabold text-emerald-600 mt-0.5">
+                  <div className="rounded-xl border bg-success-tint border-success-soft p-3 text-center">
+                    <span className="text-[10px] font-bold text-success-text">Total Abonado</span>
+                    <p className="text-base font-extrabold text-success-text mt-0.5">
                       {formatCurrency(selectedQuoteFinancials.paid, selectedQuote.currency)}
                     </p>
                   </div>
-                  <div className="rounded-xl border bg-amber-500/10 border-amber-500/20 p-3 text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">Saldo Pendiente</span>
-                    <p className="text-base font-extrabold text-amber-600 mt-0.5">
+                  <div className="rounded-xl border bg-warning-tint border-warning-soft p-3 text-center">
+                    <span className="text-[10px] font-bold text-warning-text">Saldo Pendiente</span>
+                    <p className="text-base font-extrabold text-warning-text mt-0.5">
                       {formatCurrency(selectedQuoteFinancials.balance, selectedQuote.currency)}
                     </p>
                   </div>
@@ -562,7 +511,7 @@ export function PaymentsClient() {
                 {/* Cronograma de Cuotas (Amortización) */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                    <h3 className="text-xs font-bold text-foreground">
                       Plan de Pagos y Cuotas Acordadas
                     </h3>
                     <span className="text-xs text-text-3">
@@ -592,7 +541,7 @@ export function PaymentsClient() {
                               <div
                                 className={`flex h-7 w-7 items-center justify-center rounded-lg font-bold text-xs ${
                                   isDone
-                                    ? "bg-emerald-500/10 text-emerald-600"
+                                    ? "bg-success-tint text-success-text"
                                     : "bg-muted text-text-3"
                                 }`}
                               >
@@ -615,7 +564,7 @@ export function PaymentsClient() {
                                 </span>
                                 <span className="text-[11px] text-text-3">
                                   {isDone ? (
-                                    <strong className="text-emerald-600">Pagada</strong>
+                                    <strong className="text-success-text">Pagada</strong>
                                   ) : (
                                     `Pendiente: ${formatCurrency(instBalance, selectedQuote.currency)}`
                                   )}
@@ -647,7 +596,7 @@ export function PaymentsClient() {
                 {/* Historial de Abonos / Recibos */}
                 <div className="space-y-3 pt-2 border-t">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                    <h3 className="text-xs font-bold text-foreground">
                       Historial de Abonos y Recibos de Caja
                     </h3>
                     <span className="text-xs text-text-3">
@@ -697,7 +646,7 @@ export function PaymentsClient() {
                               variant="outline"
                               disabled={downloadingReceiptId === p.id}
                               onClick={() => void handleDownloadReceipt(p)}
-                              className="h-8 text-xs gap-1.5 text-brand border-brand/30 hover:bg-brand-soft"
+                              className="h-8 text-xs gap-1.5 text-brand border-brand-soft hover:bg-brand-soft"
                             >
                               {downloadingReceiptId === p.id ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -763,7 +712,7 @@ export function PaymentsClient() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b text-text-3 font-semibold uppercase tracking-wider">
+                <tr className="border-b text-text-3 font-semibold ">
                   <th className="pb-3 pl-2">Código</th>
                   <th className="pb-3">Cliente</th>
                   <th className="pb-3">Destino</th>
@@ -783,7 +732,7 @@ export function PaymentsClient() {
                   </tr>
                 ) : (
                   commissionsReport.map((rep) => (
-                    <tr key={rep.id} className="hover:bg-muted/40 transition-colors">
+                    <tr key={rep.id} className="hover:bg-accent transition-colors">
                       <td className="py-3 pl-2 font-mono font-bold text-brand">
                         {rep.code}
                       </td>
@@ -799,7 +748,7 @@ export function PaymentsClient() {
                       <td className="py-3 text-center font-bold text-brand">
                         {rep.commissionPercent}%
                       </td>
-                      <td className="py-3 text-right font-extrabold text-emerald-600">
+                      <td className="py-3 text-right font-extrabold text-success-text">
                         {formatCurrency(rep.commissionAmount, rep.currency)}
                       </td>
                       <td className="py-3 text-text-3">
@@ -810,8 +759,8 @@ export function PaymentsClient() {
                           variant="outline"
                           className={`text-[10px] ${
                             rep.isFullyPaid
-                              ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-                              : "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                              ? "bg-success-tint text-success-text border-success-soft"
+                              : "bg-warning-tint text-warning-text border-warning-soft"
                           }`}
                         >
                           {rep.isFullyPaid ? "Pagado 100%" : `Saldo: ${formatCurrency(rep.balance, rep.currency)}`}
@@ -857,6 +806,7 @@ export function PaymentsClient() {
         confirmText="Eliminar abono"
         cancelText="Cancelar"
       />
+      </div>
     </div>
   );
 }

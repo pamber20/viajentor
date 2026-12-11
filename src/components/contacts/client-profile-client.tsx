@@ -46,7 +46,7 @@ function ExpiryBadge({ expiresAt }: { expiresAt?: string | null }) {
   if (status === "unknown") return null;
   if (status === "expired") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 border border-rose-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-rose-600">
+      <span className="inline-flex items-center gap-1 rounded-full bg-danger-tint border border-danger-soft px-2.5 py-0.5 text-[11px] font-semibold text-danger-text">
         <ShieldAlert className="h-3 w-3" />
         Vencido
       </span>
@@ -54,14 +54,14 @@ function ExpiryBadge({ expiresAt }: { expiresAt?: string | null }) {
   }
   if (status === "expiring_soon") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-amber-600">
+      <span className="inline-flex items-center gap-1 rounded-full bg-warning-tint border border-warning-soft px-2.5 py-0.5 text-[11px] font-semibold text-warning-text">
         <AlertTriangle className="h-3 w-3" />
         Vence en {daysRemaining} días
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600">
+    <span className="inline-flex items-center gap-1 rounded-full bg-success-tint border border-success-soft px-2.5 py-0.5 text-[11px] font-semibold text-success-text">
       <CheckCircle2 className="h-3 w-3" />
       Vigente
     </span>
@@ -241,7 +241,7 @@ export function ClientProfileClient({
               >
                 <ArrowLeft className="h-4 w-4" />
               </Link>
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand font-bold text-base">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-tint text-brand font-bold text-base">
                 {name.slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
@@ -304,7 +304,7 @@ export function ClientProfileClient({
 
           {/* KPIs */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-border bg-muted/20 px-3.5 py-2.5">
+            <div className="rounded-xl border border-border bg-subtle px-3.5 py-2.5">
               <div className="text-[11px] font-semibold uppercase text-muted-foreground">
                 Propuestas
               </div>
@@ -312,7 +312,7 @@ export function ClientProfileClient({
                 {profileData.metrics.totalQuotes}
               </div>
             </div>
-            <div className="rounded-xl border border-border bg-muted/20 px-3.5 py-2.5">
+            <div className="rounded-xl border border-border bg-subtle px-3.5 py-2.5">
               <div className="text-[11px] font-semibold uppercase text-muted-foreground">
                 Viajes confirmados
               </div>
@@ -320,15 +320,15 @@ export function ClientProfileClient({
                 {profileData.metrics.totalTrips}
               </div>
             </div>
-            <div className="rounded-xl border border-border bg-muted/20 px-3.5 py-2.5">
+            <div className="rounded-xl border border-border bg-subtle px-3.5 py-2.5">
               <div className="text-[11px] font-semibold uppercase text-muted-foreground">
                 Total abonado
               </div>
-              <div className="text-lg font-extrabold text-emerald-600 mt-0.5">
+              <div className="text-lg font-extrabold text-success-text mt-0.5">
                 {formatCurrency(profileData.metrics.totalPaidCop, "COP")}
               </div>
             </div>
-            <div className="rounded-xl border border-border bg-muted/20 px-3.5 py-2.5">
+            <div className="rounded-xl border border-border bg-subtle px-3.5 py-2.5">
               <div className="text-[11px] font-semibold uppercase text-muted-foreground">
                 Pasaporte
               </div>
@@ -494,7 +494,7 @@ export function ClientProfileClient({
             <div className="space-y-5">
               <div className="rounded-xl border border-border bg-card p-5 space-y-4">
                 <div className="flex items-center gap-2">
-                  <Utensils className="h-4 w-4 text-amber-600" />
+                  <Utensils className="h-4 w-4 text-warning-text" />
                   <h2 className="text-sm font-bold text-foreground">
                     Notas dietéticas, de movilidad y médicas
                   </h2>
@@ -545,7 +545,7 @@ export function ClientProfileClient({
 
               <div className="rounded-xl border border-border bg-card p-5 space-y-3">
                 <div className="flex items-center gap-2">
-                  <HeartPulse className="h-4 w-4 text-rose-600" />
+                  <HeartPulse className="h-4 w-4 text-danger-text" />
                   <h2 className="text-sm font-bold text-foreground">
                     Contacto de emergencia
                   </h2>
@@ -621,7 +621,7 @@ export function ClientProfileClient({
                   {travelProfile.companions.map((comp) => (
                     <div
                       key={comp.id}
-                      className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 rounded-lg border border-border/80 bg-muted/20 p-3 items-end"
+                      className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 rounded-lg border border-border/80 bg-subtle p-3 items-end"
                     >
                       <div className="space-y-1">
                         <label className="text-[11px] font-semibold text-muted-foreground">
@@ -810,7 +810,7 @@ export function ClientProfileClient({
                   {travelProfile.documents.map((doc) => (
                     <div
                       key={doc.id}
-                      className="rounded-lg border border-border/80 bg-muted/20 p-3.5 space-y-3"
+                      className="rounded-lg border border-border/80 bg-subtle p-3.5 space-y-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -1024,7 +1024,7 @@ export function ClientProfileClient({
                             {trip.destination}
                           </span>
                           {voucher && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-success-tint border border-success-soft px-2 py-0.5 text-[10px] font-semibold text-success-text">
                               <Ticket className="h-3 w-3" />
                               {voucher.voucherNumber}
                             </span>
@@ -1040,7 +1040,7 @@ export function ClientProfileClient({
                             Abonado: {formatCurrency(paymentInfo.totalPaid, trip.currency)}
                           </span>
                           {balance > 0 && (
-                            <span className="font-semibold text-amber-600">
+                            <span className="font-semibold text-warning-text">
                               Saldo: {formatCurrency(balance, trip.currency)}
                             </span>
                           )}

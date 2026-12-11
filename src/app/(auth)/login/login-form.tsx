@@ -70,9 +70,16 @@ export function LoginForm({
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && (
+            <p
+              role="alert"
+              className="rounded-sm border border-danger-soft bg-danger-tint px-3 py-2 text-xs font-medium text-danger-text"
+            >
+              {error}
+            </p>
+          )}
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Entrando…" : "Entrar"}
+            {loading ? "Ingresando…" : "Iniciar sesión"}
           </Button>
 
           {allowSignup ? (

@@ -282,8 +282,8 @@ export function SupplierModal({
             </div>
           </div>
 
-          <div className="rounded-lg border bg-muted/30 p-3.5 space-y-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-text-3">
+          <div className="rounded-lg border bg-subtle p-3.5 space-y-3">
+            <p className="text-xs font-bold text-text-3">
               Contacto y Reservas
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -316,8 +316,8 @@ export function SupplierModal({
           </div>
 
           {type === "hotel" && (
-            <div className="rounded-lg border bg-muted/30 p-3.5 space-y-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-text-3">
+            <div className="rounded-lg border bg-subtle p-3.5 space-y-3">
+              <p className="text-xs font-bold text-text-3">
                 Información Hotelera
               </p>
               <div className="grid grid-cols-2 gap-2.5">

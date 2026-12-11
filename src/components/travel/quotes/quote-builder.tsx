@@ -1261,7 +1261,7 @@ export function QuoteBuilder({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3.5 bg-muted/20 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3.5 bg-subtle sm:px-5">
           <div className="flex items-center gap-3">
             {layoutMode === "workspace" && (
               <>
@@ -1318,7 +1318,7 @@ export function QuoteBuilder({
               variant="outline"
               disabled={loadingAi}
               onClick={handleAiSuggest}
-              className="text-xs bg-brand-soft text-brand-text border-brand/20 hover:bg-brand-soft/80"
+              className="text-xs bg-brand-soft text-brand-text border-brand-soft hover:bg-brand-soft/80"
             >
               <Sparkles className="mr-1.5 h-3.5 w-3.5" />
               {loadingAi ? "Diseñando con IA…" : "Sugerir Itinerario con IA"}
@@ -1352,7 +1352,7 @@ export function QuoteBuilder({
         </div>
 
         {/* Scrollable Form Body */}
-        <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-5 space-y-6 bg-muted/15">
+        <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-5 space-y-6 bg-subtle">
           {error && (
             <div className="rounded-md border border-danger-soft bg-danger-tint p-3 text-xs text-danger-text">
               {error}
@@ -1364,14 +1364,14 @@ export function QuoteBuilder({
             <button
               type="button"
               onClick={() => setShowClient(!showClient)}
-              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-muted/40 transition"
+              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-accent transition"
             >
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-brand-soft p-2 text-brand-text">
                   <Users className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-brand">Paso 1 · Cliente</span>
+                  <span className="block text-[10px] font-black text-brand">Paso 1 · Cliente</span>
                   <span className="block font-bold text-sm text-foreground">Información del Cliente y Asesor</span>
                 </div>
               </div>
@@ -1381,7 +1381,7 @@ export function QuoteBuilder({
             </button>
 
             {showClient && (
-              <div className="p-4 border-t bg-muted/10 space-y-4">
+              <div className="p-4 border-t bg-subtle space-y-4">
                 {/* Banner de Sincronización con CRM y Pipeline */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 rounded-lg bg-brand-soft/40 border border-brand-soft px-3.5 py-2.5 text-xs">
                   <div className="flex items-center gap-2">
@@ -1440,7 +1440,7 @@ export function QuoteBuilder({
                     {/* Menú de sugerencias de contactos existentes */}
                     {showContactDropdown && contactSuggestions.length > 0 && !selectedContactId && (
                       <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-56 overflow-auto rounded-lg border bg-popover p-1 shadow-lg">
-                        <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground border-b mb-1">
+                        <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground border-b mb-1">
                           Clientes encontrados en el CRM
                         </div>
                         {contactSuggestions.map((c) => (
@@ -1454,14 +1454,14 @@ export function QuoteBuilder({
                               setShowContactDropdown(false);
                               toast(`Cliente "${c.name}" vinculado a la cotización`, "info");
                             }}
-                            className="w-full flex items-center justify-between rounded px-2.5 py-1.5 text-left text-xs hover:bg-muted/80 transition"
+                            className="w-full flex items-center justify-between rounded px-2.5 py-1.5 text-left text-xs hover:bg-accent transition"
                           >
                             <div>
                               <div className="font-semibold text-foreground">{c.name}</div>
                               <div className="text-[11px] text-muted-foreground">{c.phone || "Sin teléfono"}</div>
                             </div>
                             {c.stageName && (
-                              <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                              <span className="rounded bg-brand-tint px-1.5 py-0.5 text-[10px] font-medium text-primary">
                                 {c.stageName}
                               </span>
                             )}
@@ -1496,7 +1496,7 @@ export function QuoteBuilder({
                     <select
                       value={pipelineStageId}
                       onChange={(e) => setPipelineStageId(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     >
                       {pipelineStages.map((st) => (
                         <option key={st.id} value={st.id}>
@@ -1556,14 +1556,14 @@ export function QuoteBuilder({
             <button
               type="button"
               onClick={() => setShowTrip(!showTrip)}
-              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-muted/40 transition"
+              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-accent transition"
             >
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-brand-soft p-2 text-brand-text">
                   <Plane className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-brand">Paso 2 · Destinos y Fechas</span>
+                  <span className="block text-[10px] font-black text-brand">Paso 2 · Destinos y Fechas</span>
                   <span className="block font-bold text-sm text-foreground">Detalles del Destino y Vuelos</span>
                 </div>
               </div>
@@ -1573,10 +1573,10 @@ export function QuoteBuilder({
             </button>
 
             {showTrip && (
-              <div className="p-4 border-t bg-muted/10 space-y-4">
+              <div className="p-4 border-t bg-subtle space-y-4">
                 {/* Destinos Populares con Plantilla Automática */}
                 <div>
-                  <label className="block text-xs font-semibold text-text-3 uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-semibold text-text-3 mb-2">
                     Destinos Populares (Cargar Plantilla Rápida)
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -1605,7 +1605,7 @@ export function QuoteBuilder({
                     className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                       flightType === "round-trip"
                         ? "bg-foreground text-background"
-                        : "bg-muted text-text-2 hover:bg-muted/80"
+                        : "bg-muted text-text-2 hover:bg-accent"
                     }`}
                   >
                     Ida y Regreso
@@ -1619,7 +1619,7 @@ export function QuoteBuilder({
                     className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                       flightType === "one-way"
                         ? "bg-foreground text-background"
-                        : "bg-muted text-text-2 hover:bg-muted/80"
+                        : "bg-muted text-text-2 hover:bg-accent"
                     }`}
                   >
                     Solo Ida
@@ -1641,7 +1641,7 @@ export function QuoteBuilder({
                       placeholder="Ej. Bogotá (BOG)"
                     />
                     {departureAirport && !showOriginSuggs && (
-                      <div className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium px-1 pt-0.5">
+                      <div className="flex items-center gap-1.5 text-[11px] text-success-text font-medium px-1 pt-0.5">
                         <span>🛫 Aeropuerto salida:</span>
                         <span className="font-semibold">{departureAirport}</span>
                       </div>
@@ -1667,7 +1667,7 @@ export function QuoteBuilder({
                               setDepartureAirport(`${a.airport} (${a.code})`);
                               setShowOriginSuggs(false);
                             }}
-                            className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:bg-muted/80 rounded-lg transition group"
+                            className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:bg-accent rounded-lg transition group"
                           >
                             <div className="flex flex-col min-w-0 pr-2">
                               <span className="font-bold text-foreground text-sm group-hover:text-brand transition-colors">
@@ -1676,7 +1676,7 @@ export function QuoteBuilder({
                               <span className="text-[11px] text-text-3 truncate">{a.region}</span>
                             </div>
                             <div className="flex flex-col items-end shrink-0 text-right">
-                              <span className="font-mono text-xs font-bold text-brand bg-brand/10 px-1.5 py-0.5 rounded">
+                              <span className="font-mono text-xs font-bold text-brand bg-brand-tint px-1.5 py-0.5 rounded">
                                 {a.code}
                               </span>
                               <span className="text-[10px] text-text-3 truncate max-w-[130px] mt-0.5">
@@ -1696,7 +1696,7 @@ export function QuoteBuilder({
                     size="icon"
                     onClick={handleSwapLocations}
                     title="Invertir origen y destino"
-                    className="h-8 w-8 rounded-full border bg-muted/40 hover:bg-muted self-center mt-3 sm:mt-5 shrink-0"
+                    className="h-8 w-8 rounded-full border bg-muted hover:bg-muted self-center mt-3 sm:mt-5 shrink-0"
                   >
                     <ArrowLeftRight className="h-4 w-4 text-text-2" />
                   </Button>
@@ -1715,7 +1715,7 @@ export function QuoteBuilder({
                       required
                     />
                     {arrivalAirport && !showDestSuggs && (
-                      <div className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium px-1 pt-0.5">
+                      <div className="flex items-center gap-1.5 text-[11px] text-success-text font-medium px-1 pt-0.5">
                         <span>✈️ Aeropuerto llegada:</span>
                         <span className="font-semibold">{arrivalAirport}</span>
                       </div>
@@ -1742,7 +1742,7 @@ export function QuoteBuilder({
                               setShowDestSuggs(false);
                               applyDestinationTemplate(a.city);
                             }}
-                            className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:bg-muted/80 rounded-lg transition group"
+                            className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:bg-accent rounded-lg transition group"
                           >
                             <div className="flex flex-col min-w-0 pr-2">
                               <span className="font-bold text-foreground text-sm group-hover:text-brand transition-colors">
@@ -1751,7 +1751,7 @@ export function QuoteBuilder({
                               <span className="text-[11px] text-text-3 truncate">{a.region}</span>
                             </div>
                             <div className="flex flex-col items-end shrink-0 text-right">
-                              <span className="font-mono text-xs font-bold text-brand bg-brand/10 px-1.5 py-0.5 rounded">
+                              <span className="font-mono text-xs font-bold text-brand bg-brand-tint px-1.5 py-0.5 rounded">
                                 {a.code}
                               </span>
                               <span className="text-[10px] text-text-3 truncate max-w-[130px] mt-0.5">
@@ -1870,14 +1870,14 @@ export function QuoteBuilder({
             <button
               type="button"
               onClick={() => setShowPreferences(!showPreferences)}
-              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-muted/40 transition"
+              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-accent transition"
             >
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-brand-soft p-2 text-brand-text">
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-brand">Paso 3 · Preferencias</span>
+                  <span className="block text-[10px] font-black text-brand">Paso 3 · Preferencias</span>
                   <span className="block font-bold text-sm text-foreground">Etiquetas y Preferencias de Viaje</span>
                 </div>
               </div>
@@ -1887,7 +1887,7 @@ export function QuoteBuilder({
             </button>
 
             {showPreferences && (
-              <div className="p-4 border-t bg-muted/10">
+              <div className="p-4 border-t bg-subtle">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {PREFERENCES.map((pref) => {
                     const isChecked = !!preferences[pref.id];
@@ -1898,7 +1898,7 @@ export function QuoteBuilder({
                         onClick={() => togglePref(pref.id)}
                         className={`flex items-center justify-center rounded-full py-2 px-3 text-xs font-bold border transition ${
                           isChecked
-                            ? "bg-foreground text-background border-foreground shadow-xs"
+                            ? "bg-foreground text-background border-foreground shadow-sm"
                             : "bg-card text-text-2 border-border hover:bg-muted"
                         }`}
                       >
@@ -1913,7 +1913,7 @@ export function QuoteBuilder({
 
           {/* Paso 4: Servicios del Itinerario */}
           <div className="rounded-2xl border border-border/80 bg-card shadow-md overflow-hidden transition-shadow">
-            <div className="px-4 py-3 flex items-center justify-between border-b bg-muted/20">
+            <div className="px-4 py-3 flex items-center justify-between border-b bg-subtle">
               <button
                 type="button"
                 onClick={() => setShowItinerary(!showItinerary)}
@@ -1923,7 +1923,7 @@ export function QuoteBuilder({
                   <Hotel className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-brand">Paso 4 · Itinerario</span>
+                  <span className="block text-[10px] font-black text-brand">Paso 4 · Itinerario</span>
                   <span className="block font-bold text-sm text-foreground">Planificación del Itinerario ({days.length} Días)</span>
                 </div>
                 <div className="rounded-full p-1 text-text-3 ml-2">
@@ -1938,7 +1938,7 @@ export function QuoteBuilder({
                   variant="outline"
                   disabled={loadingAi}
                   onClick={handleAiSuggest}
-                  className="h-8 rounded-full text-xs font-bold bg-card border-brand/30 text-brand hover:bg-brand-soft hover:text-brand-text"
+                  className="h-8 rounded-full text-xs font-bold bg-card border-brand-soft text-brand hover:bg-brand-soft hover:text-brand-text"
                 >
                   <Sparkles className="mr-1.5 h-3.5 w-3.5" />
                   {loadingAi ? "Diseñando con IA..." : "AI Itinerario"}
@@ -1957,17 +1957,17 @@ export function QuoteBuilder({
             </div>
 
             {showItinerary && (
-              <div className="p-4 space-y-5 bg-muted/10">
+              <div className="p-4 space-y-5 bg-subtle">
                 {allHotels.length > 1 && (
-                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 flex items-center gap-2.5 text-xs text-amber-800 dark:text-amber-200">
-                    <Hotel className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <div className="rounded-lg border border-warning-soft bg-warning-tint p-3 flex items-center gap-2.5 text-xs text-warning-text">
+                    <Hotel className="h-4 w-4 shrink-0 text-warning-text" />
                     <span>
                       <strong>Multicotización activa:</strong> Hay {allHotels.length} hoteles en el itinerario. Cada hotel generará una alternativa independiente en el Resumen Financiero del Paso 5.
                     </span>
                   </div>
                 )}
                 {days.map((day) => (
-                  <div key={day.id} className="rounded-xl border bg-card p-4 space-y-4 shadow-xs">
+                  <div key={day.id} className="rounded-xl border bg-card p-4 space-y-4 shadow-sm">
                     {/* Cabecera del Día */}
                     <div className="flex items-center justify-between border-b pb-2.5">
                       <div className="flex items-center gap-2.5">
@@ -1993,7 +1993,7 @@ export function QuoteBuilder({
 
                     {/* Lista de Servicios del Día */}
                     {day.items.length === 0 ? (
-                      <p className="text-center py-4 text-xs text-text-3 italic bg-muted/20 rounded-lg border border-dashed">
+                      <p className="text-center py-4 text-xs text-text-3 italic bg-subtle rounded-lg border border-dashed">
                         Sin servicios agregados para este día. Usa los botones de abajo para agregar vuelo, hotel, actividad, traslado o seguro.
                       </p>
                     ) : (
@@ -2001,7 +2001,7 @@ export function QuoteBuilder({
                         {day.items.map((it) => (
                             <div
                               key={it.id}
-                              className="bg-muted/30 rounded-xl p-3.5 sm:p-4 border border-border/80 space-y-3 shadow-2xs hover:border-brand/40 transition-colors"
+                              className="bg-subtle rounded-xl p-3.5 sm:p-4 border border-border/80 space-y-3 shadow-sm hover:border-brand transition-colors"
                             >
                               {/* Fila 1: Tipo de Servicio, Checkbox Por Persona, Precios y Eliminar */}
                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2010,16 +2010,16 @@ export function QuoteBuilder({
                                   <div
                                     className={`p-2 rounded-lg shrink-0 ${
                                       it.type === "Flight"
-                                        ? "bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                                        ? "bg-info-tint text-info-text"
                                         : it.type === "Hotel"
-                                        ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                                        ? "bg-warning-tint text-warning-text"
                                         : it.type === "Activity"
-                                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                        ? "bg-success-tint text-success-text"
                                         : it.type === "Transfer"
                                         ? "bg-purple-500/10 text-purple-600 dark:text-purple-400"
                                         : it.type === "Insurance"
                                         ? "bg-teal-500/10 text-teal-600 dark:text-teal-400"
-                                        : "bg-slate-500/10 text-slate-600 dark:text-slate-400"
+                                        : "bg-muted text-text-2 dark:text-slate-400"
                                     }`}
                                   >
                                     {it.type === "Flight" ? (
@@ -2053,7 +2053,7 @@ export function QuoteBuilder({
                                     <option value="Other">Otro</option>
                                   </select>
                                   {it.type === "Hotel" && allHotels.length > 1 && (
-                                    <span className="px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">
+                                    <span className="px-2 py-1 rounded-md text-[10px] font-black bg-warning-tint text-warning-text border border-warning-soft shrink-0">
                                       Opción #{allHotels.findIndex((h) => h.id === it.id) + 1}
                                     </span>
                                   )}
@@ -2063,7 +2063,7 @@ export function QuoteBuilder({
                                 <div className="flex flex-wrap items-center gap-2.5 justify-between sm:justify-end w-full sm:w-auto">
                                   {/* Checkbox Por Persona */}
                                   {(childPassengers > 0 || it.pricePerPerson) && (
-                                    <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-text-3 uppercase tracking-wider shrink-0 select-none">
+                                    <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-text-3 shrink-0 select-none">
                                       <input
                                         type="checkbox"
                                         checked={!!it.pricePerPerson}
@@ -2082,7 +2082,7 @@ export function QuoteBuilder({
                                     <div className="flex flex-wrap items-center gap-2">
                                       {it.type === "Insurance" ? (
                                         <div className="flex items-center gap-1.5">
-                                          <span className="text-text-3 text-[10px] font-bold uppercase tracking-widest shrink-0">
+                                          <span className="text-text-3 text-[10px] font-bold shrink-0">
                                             Valor por Pax
                                           </span>
                                           <Input
@@ -2106,7 +2106,7 @@ export function QuoteBuilder({
                                       ) : (
                                         <>
                                           <div className="flex items-center gap-1.5">
-                                            <span className="text-text-3 text-[10px] font-bold uppercase tracking-widest shrink-0">
+                                            <span className="text-text-3 text-[10px] font-bold shrink-0">
                                               Adulto
                                             </span>
                                             <Input
@@ -2129,7 +2129,7 @@ export function QuoteBuilder({
                                           </div>
                                           {childPassengers > 0 && (
                                             <div className="flex items-center gap-1.5">
-                                              <span className="text-text-3 text-[10px] font-bold uppercase tracking-widest shrink-0">
+                                              <span className="text-text-3 text-[10px] font-bold shrink-0">
                                                 Niño
                                               </span>
                                               <Input
@@ -2160,7 +2160,7 @@ export function QuoteBuilder({
                                     </div>
                                   ) : (
                                     <div className="flex items-center gap-2">
-                                      <span className="text-text-3 text-xs font-bold uppercase tracking-widest shrink-0">
+                                      <span className="text-text-3 text-xs font-bold shrink-0">
                                         Precio
                                       </span>
                                       <Input
@@ -2248,7 +2248,7 @@ export function QuoteBuilder({
                                 {it.type === "Hotel" && (
                                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                                     <div>
-                                      <label className="text-[10px] font-bold text-text-3 uppercase tracking-wider block mb-1">
+                                      <label className="text-[10px] font-bold text-text-3 block mb-1">
                                         Acomodación
                                       </label>
                                       <Input
@@ -2272,7 +2272,7 @@ export function QuoteBuilder({
                                       />
                                     </div>
                                     <div>
-                                      <label className="text-[10px] font-bold text-text-3 uppercase tracking-wider block mb-1">
+                                      <label className="text-[10px] font-bold text-text-3 block mb-1">
                                         Alimentación
                                       </label>
                                       <Input
@@ -2416,7 +2416,7 @@ export function QuoteBuilder({
                         <button
                           type="button"
                           onClick={() => addItem(day.id, "Flight")}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-2xs cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-sm cursor-pointer"
                         >
                           <Plane className="w-3.5 h-3.5 text-blue-500" />
                           <span>+ Vuelo</span>
@@ -2424,7 +2424,7 @@ export function QuoteBuilder({
                         <button
                           type="button"
                           onClick={() => addItem(day.id, "Hotel")}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-2xs cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-sm cursor-pointer"
                         >
                           <Hotel className="w-3.5 h-3.5 text-amber-500" />
                           <span>+ Hotel</span>
@@ -2432,7 +2432,7 @@ export function QuoteBuilder({
                         <button
                           type="button"
                           onClick={() => addItem(day.id, "Activity")}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-2xs cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-sm cursor-pointer"
                         >
                           <MapPin className="w-3.5 h-3.5 text-emerald-500" />
                           <span>+ Actividad</span>
@@ -2440,7 +2440,7 @@ export function QuoteBuilder({
                         <button
                           type="button"
                           onClick={() => addItem(day.id, "Transfer")}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-2xs cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-sm cursor-pointer"
                         >
                           <Car className="w-3.5 h-3.5 text-purple-500" />
                           <span>+ Traslado</span>
@@ -2448,7 +2448,7 @@ export function QuoteBuilder({
                         <button
                           type="button"
                           onClick={() => addItem(day.id, "Insurance")}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-2xs cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-sm cursor-pointer"
                         >
                           <ShieldCheck className="w-3.5 h-3.5 text-teal-500" />
                           <span>+ Asistencia Seguro</span>
@@ -2465,14 +2465,14 @@ export function QuoteBuilder({
             <button
               type="button"
               onClick={() => setShowFinancial(!showFinancial)}
-              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-muted/40 transition border-b"
+              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-accent transition border-b"
             >
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-brand-soft p-2 text-brand-text">
                   <DollarSign className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-brand">Paso 5 · Finanzas</span>
+                  <span className="block text-[10px] font-black text-brand">Paso 5 · Finanzas</span>
                   <span className="block font-bold text-sm text-foreground">Tarifas, Márgenes y Plan de Amortización</span>
                 </div>
               </div>
@@ -2482,7 +2482,7 @@ export function QuoteBuilder({
             </button>
 
             {showFinancial && (
-              <div className="p-4 space-y-4 bg-muted/10">
+              <div className="p-4 space-y-4 bg-subtle">
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
               <div className="space-y-1">
@@ -2560,8 +2560,8 @@ export function QuoteBuilder({
             {/* Live Totals Card con soporte para Multicotización Segregada */}
             {totals.byHotel && totals.byHotel.length > 1 ? (
               <div className="space-y-4">
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 flex items-start gap-3">
-                  <Hotel className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-warning-soft bg-warning-tint p-3.5 flex items-start gap-3">
+                  <Hotel className="h-5 w-5 text-warning-text shrink-0 mt-0.5" />
                   <div className="text-xs space-y-1">
                     <p className="font-extrabold text-foreground">
                       Multicotización Activa: {totals.byHotel.length} Opciones de Alojamiento
@@ -2594,11 +2594,11 @@ export function QuoteBuilder({
                         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-5">
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-warning-tint text-amber-400 border border-warning-soft">
                                 Opción #{idx + 1}
                               </span>
                               {isSelected && (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-success-tint text-emerald-400 border border-success-soft flex items-center gap-1">
                                   <Check className="h-3 w-3" /> Seleccionada
                                 </span>
                               )}
@@ -2640,7 +2640,7 @@ export function QuoteBuilder({
                         {/* Desglose Detallado por Opción */}
                         <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 text-xs ${freelanceCommission > 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
                           <div className="bg-white/5 p-3.5 rounded-xl border border-white/5 space-y-1">
-                            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">
+                            <span className="text-[9px] font-black text-slate-400 block">
                               Hotel Seleccionado
                             </span>
                             <p className="text-sm font-bold text-white truncate" title={item.hotelTitle}>
@@ -2655,7 +2655,7 @@ export function QuoteBuilder({
                           </div>
 
                           <div className="bg-white/5 p-3.5 rounded-xl border border-white/5 space-y-1">
-                            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">
+                            <span className="text-[9px] font-black text-slate-400 block">
                               Valor Vuelos y Otros
                             </span>
                             <div className="flex justify-between text-xs text-slate-200">
@@ -2669,7 +2669,7 @@ export function QuoteBuilder({
                           </div>
 
                           <div className="bg-white/5 p-3.5 rounded-xl border border-white/5 space-y-1">
-                            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">
+                            <span className="text-[9px] font-black text-slate-400 block">
                               Cargos Adicionales
                             </span>
                             <div className="flex justify-between text-xs text-slate-200">
@@ -2690,7 +2690,7 @@ export function QuoteBuilder({
 
                           {freelanceCommission > 0 && (
                             <div className="bg-white/5 p-3.5 rounded-xl border border-white/5 space-y-1">
-                              <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">
+                              <span className="text-[9px] font-black text-slate-400 block">
                                 Comisión Freelance ({freelanceCommission}%)
                               </span>
                               <p className="text-sm font-bold text-indigo-300">
@@ -2769,7 +2769,7 @@ export function QuoteBuilder({
                     </span>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {amortizationSchedule.map((inst, i) => (
-                        <div key={inst.id} className="rounded border bg-muted/40 p-2 text-xs">
+                        <div key={inst.id} className="rounded border bg-muted p-2 text-xs">
                           <span className="text-text-3 block font-medium">
                             {inst.code || `Cuota ${i + 1}`} ({inst.dueDate}):
                           </span>
@@ -2791,7 +2791,7 @@ export function QuoteBuilder({
                   </div>
                   <div>
                     <span className="text-xs text-text-3 block">Margen de Ganancia:</span>
-                    <span className="font-semibold text-emerald-600">
+                    <span className="font-semibold text-success-text">
                       +{formatCurrency(totals.markupAmount, currency)}
                     </span>
                   </div>
@@ -2883,7 +2883,7 @@ export function QuoteBuilder({
                 {amortizationSchedule.length > 0 && (
                   <div className="pt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {amortizationSchedule.map((inst, i) => (
-                      <div key={inst.id} className="rounded border bg-muted/40 p-2 text-xs">
+                      <div key={inst.id} className="rounded border bg-muted p-2 text-xs">
                         <span className="text-text-3 block font-medium">
                           {inst.code || `Cuota ${i + 1}`} ({inst.dueDate}):
                         </span>
@@ -2903,14 +2903,14 @@ export function QuoteBuilder({
             <button
               type="button"
               onClick={() => setShowInclusions(!showInclusions)}
-              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-muted/40 transition border-b"
+              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-accent transition border-b"
             >
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-brand-soft p-2 text-brand-text">
                   <Shield className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-brand">Paso 6 · Cláusulas</span>
+                  <span className="block text-[10px] font-black text-brand">Paso 6 · Cláusulas</span>
                   <span className="block font-bold text-sm text-foreground">Inclusiones, Exclusiones y Políticas del Viaje</span>
                 </div>
               </div>
@@ -2920,7 +2920,7 @@ export function QuoteBuilder({
             </button>
 
             {showInclusions && (
-              <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-muted/10">
+              <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-subtle">
             <div className="space-y-1">
               <label className="text-xs font-semibold text-text-2">Inclusiones</label>
               <Textarea
@@ -2998,7 +2998,7 @@ export function QuoteBuilder({
           <div className="relative w-full max-w-md bg-card rounded-2xl shadow-2xl border border-border flex flex-col overflow-hidden p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                <div className="h-9 w-9 rounded-xl bg-brand-tint text-primary flex items-center justify-center">
                   <BookmarkPlus className="h-5 w-5" />
                 </div>
                 <div>
@@ -3044,7 +3044,7 @@ export function QuoteBuilder({
                 />
               </div>
 
-              <div className="rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground space-y-1 border border-border/50">
+              <div className="rounded-lg bg-muted p-3 text-xs text-muted-foreground space-y-1 border border-border/50">
                 <div className="font-medium text-foreground">
                   Información que se guardará en la plantilla:
                 </div>

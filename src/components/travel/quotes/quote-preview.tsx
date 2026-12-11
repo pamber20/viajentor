@@ -191,28 +191,28 @@ export function QuotePreviewModal({
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Quick info badges */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-lg border bg-muted/30 p-3">
+            <div className="rounded-lg border bg-subtle p-3">
               <span className="text-[11px] font-medium text-text-3 block">Destino</span>
               <span className="text-sm font-bold text-foreground flex items-center gap-1.5 mt-0.5">
                 <MapPin className="h-4 w-4 text-brand shrink-0" />
                 {quote.destination}
               </span>
             </div>
-            <div className="rounded-lg border bg-muted/30 p-3">
+            <div className="rounded-lg border bg-subtle p-3">
               <span className="text-[11px] font-medium text-text-3 block">Duración</span>
               <span className="text-sm font-bold text-foreground flex items-center gap-1.5 mt-0.5">
                 <Calendar className="h-4 w-4 text-brand shrink-0" />
                 {quote.nights} Noches ({quote.days.length} Días)
               </span>
             </div>
-            <div className="rounded-lg border bg-muted/30 p-3">
+            <div className="rounded-lg border bg-subtle p-3">
               <span className="text-[11px] font-medium text-text-3 block">Pasajeros</span>
               <span className="text-sm font-bold text-foreground flex items-center gap-1.5 mt-0.5">
                 <Users className="h-4 w-4 text-brand shrink-0" />
                 {quote.passengers} Adultos {quote.childPassengers ? `+ ${quote.childPassengers} Men.` : ""}
               </span>
             </div>
-            <div className="rounded-lg border bg-brand-soft/30 p-3 border-brand/20">
+            <div className="rounded-lg border bg-brand-soft/30 p-3 border-brand-soft">
               <span className="text-[11px] font-medium text-brand-text block">Inversión Total</span>
               <span className="text-base font-extrabold text-brand mt-0.5 block truncate">
                 {formatCurrency(quote.totals.finalTotal, quote.currency)}
@@ -222,7 +222,7 @@ export function QuotePreviewModal({
 
           {/* Itinerary Timeline */}
           <div className="space-y-4">
-            <h3 className="font-bold text-sm text-foreground uppercase tracking-wider">
+            <h3 className="font-bold text-sm text-foreground ">
               Itinerario Día por Día
             </h3>
             <div className="space-y-3">
@@ -241,7 +241,7 @@ export function QuotePreviewModal({
                     {day.items.map((item) => (
                       <div
                         key={item.id}
-                        className="flex items-start justify-between gap-3 text-xs rounded-md bg-muted/20 p-2.5"
+                        className="flex items-start justify-between gap-3 text-xs rounded-md bg-subtle p-2.5"
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
@@ -281,8 +281,8 @@ export function QuotePreviewModal({
           </div>
 
           {/* Financial Breakdown Table */}
-          <div className="rounded-xl border bg-muted/20 p-4 space-y-3">
-            <h3 className="font-bold text-xs text-foreground uppercase tracking-wider">
+          <div className="rounded-xl border bg-subtle p-4 space-y-3">
+            <h3 className="font-bold text-xs text-foreground ">
               Resumen de Tarifas y Cuotas
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
@@ -293,7 +293,7 @@ export function QuotePreviewModal({
               {quote.totals.markupAmount > 0 && (
                 <div>
                   <span className="text-text-3 block">Margen Comercial:</span>
-                  <span className="font-semibold text-emerald-600">
+                  <span className="font-semibold text-success-text">
                     +{formatCurrency(quote.totals.markupAmount, quote.currency)}
                   </span>
                 </div>
@@ -358,7 +358,7 @@ export function QuotePreviewModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               {quote.inclusions && (
                 <div className="rounded-lg border bg-card p-3 space-y-1">
-                  <h4 className="font-bold text-emerald-600">INCLUYE</h4>
+                  <h4 className="font-bold text-success-text">INCLUYE</h4>
                   <p className="whitespace-pre-line text-text-2">{quote.inclusions}</p>
                 </div>
               )}

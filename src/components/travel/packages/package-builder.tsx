@@ -1083,7 +1083,7 @@ export function PackageBuilder({
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background animate-in fade-in duration-200">
       {/* Top Navbar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b bg-card/95 px-4 py-3 backdrop-blur-sm sm:px-6">
+      <div className="sticky top-0 z-30 flex items-center justify-between border-b bg-card px-4 py-3 backdrop-blur-sm sm:px-6">
         <div className="flex items-center gap-3">
           <Button
             type="button"
@@ -1097,17 +1097,17 @@ export function PackageBuilder({
           </Button>
           <div>
             <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1 rounded bg-brand/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand">
+              <span className="flex items-center gap-1 rounded bg-brand-tint px-2 py-0.5 text-[11px] font-bold text-brand">
                 <Package className="h-3 w-3" />
                 Paquete Turístico
               </span>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                   status === "active"
-                    ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
+                    ? "bg-success-tint text-success-text border border-success-soft"
                     : status === "draft"
-                    ? "bg-amber-500/10 text-amber-600 border border-amber-500/20"
-                    : "bg-slate-500/10 text-slate-600 border border-slate-500/20"
+                    ? "bg-warning-tint text-warning-text border border-warning-soft"
+                    : "bg-muted text-text-2 border border-border"
                 }`}
               >
                 {status === "active" ? "Activo" : status === "draft" ? "Borrador" : "Archivado"}
@@ -1145,7 +1145,7 @@ export function PackageBuilder({
       </div>
 
       {/* Main Body */}
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6 bg-muted/15">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6 bg-subtle">
         <form
           id="package-form"
           onSubmit={handleSavePackage}
@@ -1208,14 +1208,14 @@ export function PackageBuilder({
             <button
               type="button"
               onClick={() => setShowTrip(!showTrip)}
-              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-muted/40 transition"
+              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-accent transition"
             >
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-brand-soft p-2 text-brand-text">
                   <Plane className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-brand">
+                  <span className="block text-[10px] font-black text-brand">
                     Paso 2 · Destinos y Fechas
                   </span>
                   <span className="block font-bold text-sm text-foreground">
@@ -1229,10 +1229,10 @@ export function PackageBuilder({
             </button>
 
             {showTrip && (
-              <div className="p-4 border-t bg-muted/10 space-y-4">
+              <div className="p-4 border-t bg-subtle space-y-4">
                 {/* Destinos Populares con Plantilla Automática */}
                 <div>
-                  <label className="block text-xs font-semibold text-text-3 uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-semibold text-text-3 mb-2">
                     Destinos Populares (Cargar Plantilla Rápida)
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -1261,7 +1261,7 @@ export function PackageBuilder({
                     className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                       flightType === "round-trip"
                         ? "bg-foreground text-background"
-                        : "bg-muted text-text-2 hover:bg-muted/80"
+                        : "bg-muted text-text-2 hover:bg-accent"
                     }`}
                   >
                     Ida y Regreso
@@ -1275,7 +1275,7 @@ export function PackageBuilder({
                     className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                       flightType === "one-way"
                         ? "bg-foreground text-background"
-                        : "bg-muted text-text-2 hover:bg-muted/80"
+                        : "bg-muted text-text-2 hover:bg-accent"
                     }`}
                   >
                     Solo Ida
@@ -1297,7 +1297,7 @@ export function PackageBuilder({
                       placeholder="Ej. Medellín (MDE), Bogotá (BOG)..."
                     />
                     {departureAirport && !showOriginSuggs && (
-                      <div className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium px-1 pt-0.5">
+                      <div className="flex items-center gap-1.5 text-[11px] text-success-text font-medium px-1 pt-0.5">
                         <span>🛫 Aeropuerto salida:</span>
                         <span className="font-semibold">{departureAirport}</span>
                       </div>
@@ -1323,7 +1323,7 @@ export function PackageBuilder({
                               setDepartureAirport(`${a.airport} (${a.code})`);
                               setShowOriginSuggs(false);
                             }}
-                            className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:bg-muted/80 rounded-lg transition group"
+                            className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:bg-accent rounded-lg transition group"
                           >
                             <div className="flex flex-col min-w-0 pr-2">
                               <span className="font-bold text-foreground text-sm group-hover:text-brand transition-colors">
@@ -1332,7 +1332,7 @@ export function PackageBuilder({
                               <span className="text-[11px] text-text-3 truncate">{a.region}</span>
                             </div>
                             <div className="flex flex-col items-end shrink-0 text-right">
-                              <span className="font-mono text-xs font-bold text-brand bg-brand/10 px-1.5 py-0.5 rounded">
+                              <span className="font-mono text-xs font-bold text-brand bg-brand-tint px-1.5 py-0.5 rounded">
                                 {a.code}
                               </span>
                               <span className="text-[10px] text-text-3 truncate max-w-[130px] mt-0.5">
@@ -1352,7 +1352,7 @@ export function PackageBuilder({
                     size="icon"
                     onClick={handleSwapLocations}
                     title="Invertir origen y destino"
-                    className="h-8 w-8 rounded-full border bg-muted/40 hover:bg-muted self-center mt-3 sm:mt-5 shrink-0"
+                    className="h-8 w-8 rounded-full border bg-muted hover:bg-muted self-center mt-3 sm:mt-5 shrink-0"
                   >
                     <ArrowLeftRight className="h-4 w-4 text-text-2" />
                   </Button>
@@ -1371,7 +1371,7 @@ export function PackageBuilder({
                       required
                     />
                     {arrivalAirport && !showDestSuggs && (
-                      <div className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium px-1 pt-0.5">
+                      <div className="flex items-center gap-1.5 text-[11px] text-success-text font-medium px-1 pt-0.5">
                         <span>✈️ Aeropuerto llegada:</span>
                         <span className="font-semibold">{arrivalAirport}</span>
                       </div>
@@ -1398,7 +1398,7 @@ export function PackageBuilder({
                               setShowDestSuggs(false);
                               applyDestinationTemplate(a.city);
                             }}
-                            className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:bg-muted/80 rounded-lg transition group"
+                            className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:bg-accent rounded-lg transition group"
                           >
                             <div className="flex flex-col min-w-0 pr-2">
                               <span className="font-bold text-foreground text-sm group-hover:text-brand transition-colors">
@@ -1407,7 +1407,7 @@ export function PackageBuilder({
                               <span className="text-[11px] text-text-3 truncate">{a.region}</span>
                             </div>
                             <div className="flex flex-col items-end shrink-0 text-right">
-                              <span className="font-mono text-xs font-bold text-brand bg-brand/10 px-1.5 py-0.5 rounded">
+                              <span className="font-mono text-xs font-bold text-brand bg-brand-tint px-1.5 py-0.5 rounded">
                                 {a.code}
                               </span>
                               <span className="text-[10px] text-text-3 truncate max-w-[130px] mt-0.5">
@@ -1422,7 +1422,7 @@ export function PackageBuilder({
                 </div>
 
                 {/* Salidas del Paquete (Múltiples Fechas) */}
-                <div className="rounded-xl border border-brand/20 bg-brand/5 p-3 space-y-2.5">
+                <div className="rounded-xl border border-brand-soft bg-brand-tint p-3 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="text-xs font-bold text-text-1">
@@ -1438,7 +1438,7 @@ export function PackageBuilder({
                         size="sm"
                         variant="outline"
                         onClick={() => handleAddDeparture(true)}
-                        className="h-7 text-[11px] border-brand/30 text-brand hover:bg-brand/10"
+                        className="h-7 text-[11px] border-brand-soft text-brand hover:bg-brand-tint"
                       >
                         <Plus className="h-3.5 w-3.5 mr-1" />
                         Nueva salida (copiar actual)
@@ -1471,7 +1471,7 @@ export function PackageBuilder({
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition-all ${
                             isActive
                               ? "border-brand bg-brand text-white shadow-sm"
-                              : "border-border bg-card text-text-1 hover:border-brand/40"
+                              : "border-border bg-card text-text-1 hover:border-brand"
                           }`}
                         >
                           <button
@@ -1486,7 +1486,7 @@ export function PackageBuilder({
                             {depStatus === "closed" && (
                               <span
                                 className={`rounded px-1 py-0.5 text-[9px] font-bold uppercase ${
-                                  isActive ? "bg-white/20 text-white" : "bg-amber-500/15 text-amber-600"
+                                  isActive ? "bg-white/20 text-white" : "bg-warning-tint text-warning-text"
                                 }`}
                               >
                                 Cerrada
@@ -1504,7 +1504,7 @@ export function PackageBuilder({
                             {!past && expired && (
                               <span
                                 className={`rounded px-1 py-0.5 text-[9px] font-bold uppercase ${
-                                  isActive ? "bg-white/20 text-white" : "bg-rose-500/15 text-rose-600"
+                                  isActive ? "bg-white/20 text-white" : "bg-danger-tint text-danger-text"
                                 }`}
                               >
                                 Vencida
@@ -1513,7 +1513,7 @@ export function PackageBuilder({
                             {depSpots !== null && depSpots !== undefined && (
                               <span
                                 className={`rounded px-1 py-0.5 text-[9px] font-semibold ${
-                                  isActive ? "bg-white/20 text-white" : "bg-emerald-500/10 text-emerald-700"
+                                  isActive ? "bg-white/20 text-white" : "bg-success-tint text-success-text"
                                 }`}
                               >
                                 {depSpots} cupos
@@ -1528,7 +1528,7 @@ export function PackageBuilder({
                               className={`ml-0.5 rounded p-0.5 transition-colors ${
                                 isActive
                                   ? "text-white/80 hover:bg-white/20 hover:text-white"
-                                  : "text-text-3 hover:bg-destructive/10 hover:text-destructive"
+                                  : "text-text-3 hover:bg-danger-tint hover:text-destructive"
                               }`}
                             >
                               <Trash2 className="h-3 w-3" />
@@ -1675,7 +1675,7 @@ export function PackageBuilder({
 
           {/* Paso 4: Servicios del Itinerario con Multicotización y Tarifas Adulto/Niño */}
           <div className="rounded-2xl border border-border/80 bg-card shadow-md overflow-hidden transition-shadow">
-            <div className="px-4 py-3 flex items-center justify-between border-b bg-muted/20">
+            <div className="px-4 py-3 flex items-center justify-between border-b bg-subtle">
               <button
                 type="button"
                 onClick={() => setShowItinerary(!showItinerary)}
@@ -1685,7 +1685,7 @@ export function PackageBuilder({
                   <Hotel className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-brand">
+                  <span className="block text-[10px] font-black text-brand">
                     Paso 4 · Itinerario
                   </span>
                   <span className="block font-bold text-sm text-foreground">
@@ -1704,7 +1704,7 @@ export function PackageBuilder({
                   variant="outline"
                   disabled={loadingAi}
                   onClick={handleAiSuggest}
-                  className="h-8 rounded-full text-xs font-bold bg-card border-brand/30 text-brand hover:bg-brand-soft hover:text-brand-text"
+                  className="h-8 rounded-full text-xs font-bold bg-card border-brand-soft text-brand hover:bg-brand-soft hover:text-brand-text"
                 >
                   <Sparkles className="mr-1.5 h-3.5 w-3.5" />
                   {loadingAi ? "Diseñando con IA..." : "AI Itinerario"}
@@ -1723,10 +1723,10 @@ export function PackageBuilder({
             </div>
 
             {showItinerary && (
-              <div className="p-4 space-y-5 bg-muted/10">
+              <div className="p-4 space-y-5 bg-subtle">
                 {allHotels.length > 1 && (
-                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 flex items-center gap-2.5 text-xs text-amber-800 dark:text-amber-200">
-                    <Hotel className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <div className="rounded-lg border border-warning-soft bg-warning-tint p-3 flex items-center gap-2.5 text-xs text-warning-text">
+                    <Hotel className="h-4 w-4 shrink-0 text-warning-text" />
                     <span>
                       <strong>Multicotización activa:</strong> Hay {allHotels.length} hoteles en el itinerario. Cada hotel generará una alternativa independiente en el Resumen Financiero del Paso 5.
                     </span>
@@ -1734,7 +1734,7 @@ export function PackageBuilder({
                 )}
 
                 {days.map((day) => (
-                  <div key={day.id} className="rounded-xl border bg-card p-4 space-y-4 shadow-xs">
+                  <div key={day.id} className="rounded-xl border bg-card p-4 space-y-4 shadow-sm">
                     {/* Cabecera del Día */}
                     <div className="flex items-center justify-between border-b pb-2.5">
                       <div className="flex items-center gap-2.5">
@@ -1760,7 +1760,7 @@ export function PackageBuilder({
 
                     {/* Lista de Servicios del Día */}
                     {day.items.length === 0 ? (
-                      <p className="text-center py-4 text-xs text-text-3 italic bg-muted/20 rounded-lg border border-dashed">
+                      <p className="text-center py-4 text-xs text-text-3 italic bg-subtle rounded-lg border border-dashed">
                         Sin servicios agregados para este día. Usa los botones inferiores para agregar vuelo, hotel, actividad, traslado o seguro.
                       </p>
                     ) : (
@@ -1768,7 +1768,7 @@ export function PackageBuilder({
                         {day.items.map((it) => (
                           <div
                             key={it.id}
-                            className="bg-muted/30 rounded-xl p-3.5 sm:p-4 border border-border/80 space-y-3 shadow-2xs hover:border-brand/40 transition-colors"
+                            className="bg-subtle rounded-xl p-3.5 sm:p-4 border border-border/80 space-y-3 shadow-sm hover:border-brand transition-colors"
                           >
                             {/* Fila 1: Tipo de Servicio, Por Persona, Precios y Eliminar */}
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1777,16 +1777,16 @@ export function PackageBuilder({
                                 <div
                                   className={`p-2 rounded-lg shrink-0 ${
                                     it.type === "Flight"
-                                      ? "bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                                      ? "bg-info-tint text-info-text"
                                       : it.type === "Hotel"
-                                      ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                                      ? "bg-warning-tint text-warning-text"
                                       : it.type === "Activity"
-                                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                      ? "bg-success-tint text-success-text"
                                       : it.type === "Transfer"
                                       ? "bg-purple-500/10 text-purple-600 dark:text-purple-400"
                                       : it.type === "Insurance"
                                       ? "bg-teal-500/10 text-teal-600 dark:text-teal-400"
-                                      : "bg-slate-500/10 text-slate-600 dark:text-slate-400"
+                                      : "bg-muted text-text-2 dark:text-slate-400"
                                   }`}
                                 >
                                   {it.type === "Flight" ? (
@@ -1820,7 +1820,7 @@ export function PackageBuilder({
                                   <option value="Other">Otro</option>
                                 </select>
                                 {it.type === "Hotel" && allHotels.length > 1 && (
-                                  <span className="px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">
+                                  <span className="px-2 py-1 rounded-md text-[10px] font-black bg-warning-tint text-warning-text border border-warning-soft shrink-0">
                                     Opción #{allHotels.findIndex((h) => h.id === it.id) + 1}
                                   </span>
                                 )}
@@ -1828,7 +1828,7 @@ export function PackageBuilder({
 
                               {/* Bloque de Precios y Checkbox Por Persona */}
                               <div className="flex flex-wrap items-center gap-2.5 justify-between sm:justify-end w-full sm:w-auto">
-                                <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-text-3 uppercase tracking-wider shrink-0 select-none">
+                                <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-text-3 shrink-0 select-none">
                                   <input
                                     type="checkbox"
                                     checked={!!it.pricePerPerson}
@@ -1846,7 +1846,7 @@ export function PackageBuilder({
                                   <div className="flex flex-wrap items-center gap-2">
                                     {it.type === "Insurance" ? (
                                       <div className="flex items-center gap-1.5">
-                                        <span className="text-text-3 text-[10px] font-bold uppercase tracking-widest shrink-0">
+                                        <span className="text-text-3 text-[10px] font-bold shrink-0">
                                           Valor x Pax
                                         </span>
                                         <Input
@@ -1869,7 +1869,7 @@ export function PackageBuilder({
                                     ) : (
                                       <>
                                         <div className="flex items-center gap-1.5">
-                                          <span className="text-text-3 text-[10px] font-bold uppercase tracking-widest shrink-0">
+                                          <span className="text-text-3 text-[10px] font-bold shrink-0">
                                             Adulto
                                           </span>
                                           <Input
@@ -1891,7 +1891,7 @@ export function PackageBuilder({
                                         </div>
                                         {childPassengers > 0 && (
                                           <div className="flex items-center gap-1.5">
-                                            <span className="text-text-3 text-[10px] font-bold uppercase tracking-widest shrink-0">
+                                            <span className="text-text-3 text-[10px] font-bold shrink-0">
                                               Niño
                                             </span>
                                             <Input
@@ -1920,7 +1920,7 @@ export function PackageBuilder({
                                   </div>
                                 ) : (
                                   <div className="flex items-center gap-2">
-                                    <span className="text-text-3 text-xs font-bold uppercase tracking-widest shrink-0">
+                                    <span className="text-text-3 text-xs font-bold shrink-0">
                                       Precio
                                     </span>
                                     <Input
@@ -2004,7 +2004,7 @@ export function PackageBuilder({
                             {it.type === "Hotel" && (
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                                 <div>
-                                  <label className="text-[10px] font-bold text-text-3 uppercase tracking-wider block mb-1">
+                                  <label className="text-[10px] font-bold text-text-3 block mb-1">
                                     Acomodación
                                   </label>
                                   <Input
@@ -2028,7 +2028,7 @@ export function PackageBuilder({
                                   />
                                 </div>
                                 <div>
-                                  <label className="text-[10px] font-bold text-text-3 uppercase tracking-wider block mb-1">
+                                  <label className="text-[10px] font-bold text-text-3 block mb-1">
                                     Alimentación
                                   </label>
                                   <Input
@@ -2151,7 +2151,7 @@ export function PackageBuilder({
                       <button
                         type="button"
                         onClick={() => addItem(day.id, "Flight")}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-2xs cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-sm cursor-pointer"
                       >
                         <Plane className="w-3.5 h-3.5 text-blue-500" />
                         <span>+ Vuelo</span>
@@ -2159,7 +2159,7 @@ export function PackageBuilder({
                       <button
                         type="button"
                         onClick={() => addItem(day.id, "Hotel")}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-2xs cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-sm cursor-pointer"
                       >
                         <Hotel className="w-3.5 h-3.5 text-amber-500" />
                         <span>+ Hotel</span>
@@ -2167,7 +2167,7 @@ export function PackageBuilder({
                       <button
                         type="button"
                         onClick={() => addItem(day.id, "Activity")}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-2xs cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-sm cursor-pointer"
                       >
                         <MapPin className="w-3.5 h-3.5 text-emerald-500" />
                         <span>+ Actividad</span>
@@ -2175,7 +2175,7 @@ export function PackageBuilder({
                       <button
                         type="button"
                         onClick={() => addItem(day.id, "Transfer")}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-2xs cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-sm cursor-pointer"
                       >
                         <Car className="w-3.5 h-3.5 text-purple-500" />
                         <span>+ Traslado</span>
@@ -2183,7 +2183,7 @@ export function PackageBuilder({
                       <button
                         type="button"
                         onClick={() => addItem(day.id, "Insurance")}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-2xs cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-sm cursor-pointer"
                       >
                         <ShieldCheck className="w-3.5 h-3.5 text-teal-500" />
                         <span>+ Asistencia Seguro</span>
@@ -2200,14 +2200,14 @@ export function PackageBuilder({
             <button
               type="button"
               onClick={() => setShowFinancial(!showFinancial)}
-              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-muted/40 transition border-b"
+              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-accent transition border-b"
             >
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-brand-soft p-2 text-brand-text">
                   <DollarSign className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-brand">
+                  <span className="block text-[10px] font-black text-brand">
                     Paso 5 · Finanzas
                   </span>
                   <span className="block font-bold text-sm text-foreground">
@@ -2221,7 +2221,7 @@ export function PackageBuilder({
             </button>
 
             {showFinancial && (
-              <div className="p-4 space-y-4 bg-muted/10">
+              <div className="p-4 space-y-4 bg-subtle">
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-text-2">Margen Comercial (%)</label>
@@ -2298,8 +2298,8 @@ export function PackageBuilder({
                 {/* Multicotización Segregada (Tarjetas Oscuras idénticas a QuoteBuilder) */}
                 {totals.byHotel && totals.byHotel.length > 1 ? (
                   <div className="space-y-4">
-                    <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 flex items-start gap-3">
-                      <Hotel className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                    <div className="rounded-xl border border-warning-soft bg-warning-tint p-3.5 flex items-start gap-3">
+                      <Hotel className="h-5 w-5 text-warning-text shrink-0 mt-0.5" />
                       <div className="text-xs space-y-1">
                         <p className="font-extrabold text-foreground">
                           Multicotización Activa: {totals.byHotel.length} Opciones de Alojamiento
@@ -2332,11 +2332,11 @@ export function PackageBuilder({
                             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-5">
                               <div className="space-y-1">
                                 <div className="flex items-center gap-2">
-                                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-warning-tint text-amber-400 border border-warning-soft">
                                     Opción #{idx + 1}
                                   </span>
                                   {isSelected && (
-                                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-success-tint text-emerald-400 border border-success-soft flex items-center gap-1">
                                       <Check className="h-3 w-3" /> Seleccionada
                                     </span>
                                   )}
@@ -2378,7 +2378,7 @@ export function PackageBuilder({
                             {/* Desglose Detallado */}
                             <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 text-xs ${freelanceCommission > 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
                               <div className="bg-white/5 p-3.5 rounded-xl border border-white/5 space-y-1">
-                                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">
+                                <span className="text-[9px] font-black text-slate-400 block">
                                   Hotel Seleccionado
                                 </span>
                                 <p className="text-sm font-bold text-white truncate" title={item.hotelTitle}>
@@ -2393,7 +2393,7 @@ export function PackageBuilder({
                               </div>
 
                               <div className="bg-white/5 p-3.5 rounded-xl border border-white/5 space-y-1">
-                                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">
+                                <span className="text-[9px] font-black text-slate-400 block">
                                   Valor Vuelos y Otros
                                 </span>
                                 <div className="flex justify-between text-xs text-slate-200">
@@ -2408,7 +2408,7 @@ export function PackageBuilder({
 
                               {freelanceCommission > 0 && (
                                 <div className="bg-white/5 p-3.5 rounded-xl border border-white/5 space-y-1">
-                                  <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">
+                                  <span className="text-[9px] font-black text-slate-400 block">
                                     Comisión Freelance ({freelanceCommission}%)
                                   </span>
                                   <p className="text-sm font-bold text-indigo-300">
@@ -2487,7 +2487,7 @@ export function PackageBuilder({
                         </span>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                           {amortizationSchedule.map((inst, i) => (
-                            <div key={inst.id} className="rounded border bg-muted/40 p-2 text-xs">
+                            <div key={inst.id} className="rounded border bg-muted p-2 text-xs">
                               <span className="text-text-3 block font-medium">
                                 {inst.code || `Cuota ${i + 1}`} ({inst.dueDate}):
                               </span>
@@ -2509,7 +2509,7 @@ export function PackageBuilder({
                       </div>
                       <div>
                         <span className="text-xs text-text-3 block">Margen de Ganancia:</span>
-                        <span className="font-semibold text-emerald-600">
+                        <span className="font-semibold text-success-text">
                           +{formatCurrency(totals.markupAmount, currency)}
                         </span>
                       </div>
@@ -2572,7 +2572,7 @@ export function PackageBuilder({
                       </div>
 
                       <div className="text-right">
-                        <span className="text-xs text-text-3 block uppercase tracking-wider font-semibold">
+                        <span className="text-xs text-text-3 block font-semibold">
                           Total Paquete
                         </span>
                         <span className="text-2xl font-black text-brand tracking-tight">
@@ -2588,7 +2588,7 @@ export function PackageBuilder({
                         </span>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                           {amortizationSchedule.map((inst, i) => (
-                            <div key={inst.id} className="rounded border bg-muted/40 p-2 text-xs">
+                            <div key={inst.id} className="rounded border bg-muted p-2 text-xs">
                               <span className="text-text-3 block font-medium">
                                 {inst.code || `Cuota ${i + 1}`} ({inst.dueDate}):
                               </span>
@@ -2609,14 +2609,14 @@ export function PackageBuilder({
             <button
               type="button"
               onClick={() => setShowInclusions(!showInclusions)}
-              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-muted/40 transition border-b"
+              className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-accent transition border-b"
             >
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-brand-soft p-2 text-brand-text">
                   <Shield className="h-4 w-4" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-brand">
+                  <span className="block text-[10px] font-black text-brand">
                     Paso 6 · Cláusulas
                   </span>
                   <span className="block font-bold text-sm text-foreground">
@@ -2630,7 +2630,7 @@ export function PackageBuilder({
             </button>
 
             {showInclusions && (
-              <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-muted/10">
+              <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-subtle">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-text-2">Inclusiones</label>
                   <Textarea
@@ -2669,7 +2669,7 @@ export function PackageBuilder({
                 type="button"
                 variant="outline"
                 onClick={() => onQuoteWithPackage(initialPackage)}
-                className="gap-1.5 text-xs text-brand border-brand/30 hover:bg-brand-soft"
+                className="gap-1.5 text-xs text-brand border-brand-soft hover:bg-brand-soft"
               >
                 <Package className="h-4 w-4" />
                 Cotizar a un Cliente con este Paquete

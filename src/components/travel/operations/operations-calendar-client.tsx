@@ -19,6 +19,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { useToast } from "@/components/ui/toast";
 import {
   CALENDAR_EVENT_TYPE_LABELS,
@@ -49,7 +50,7 @@ const TYPE_STYLE: Record<
   { pill: string; dot: string; border: string }
 > = {
   trip_departure: {
-    pill: "bg-sky-500/15 text-sky-700 border-sky-500/30",
+    pill: "bg-info-tint text-info-text border-info-soft",
     dot: "bg-sky-500",
     border: "border-l-sky-500",
   },
@@ -59,12 +60,12 @@ const TYPE_STYLE: Record<
     border: "border-l-purple-500",
   },
   payment_due: {
-    pill: "bg-amber-500/15 text-amber-700 border-amber-500/30",
+    pill: "bg-warning-tint text-warning-text border-warning-soft",
     dot: "bg-amber-500",
     border: "border-l-amber-500",
   },
   task: {
-    pill: "bg-rose-500/15 text-rose-700 border-rose-500/30",
+    pill: "bg-danger-tint text-danger-text border-danger-soft",
     dot: "bg-rose-500",
     border: "border-l-rose-500",
   },
@@ -237,118 +238,77 @@ export function OperationsCalendarClient({
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-background">
-      {/* Cabecera */}
-      <div className="border-b border-border bg-card px-4 py-4 sm:px-6">
-        <div className="mx-auto max-w-7xl space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <CalendarIcon className="h-5 w-5 text-brand" />
-                <h1 className="text-lg font-bold tracking-tight text-foreground">
-                  Calendario Operativo
-                </h1>
-              </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Salidas próximas, vencimientos de pagos y tareas pendientes de toda la temporada en una sola vista.
-              </p>
+      <PageHeader
+        title="Calendario operativo"
+        subtitle="Salidas próximas, vencimientos de pagos y tareas pendientes de toda la temporada."
+        metrics={[
+          { label: "Salidas viajes", value: counts.tripDepartures, tone: "brand" },
+          { label: "Salidas paquetes", value: counts.packageDepartures },
+          { label: "Pagos / depósitos", value: counts.paymentsDue, tone: "warning" },
+          { label: "Tareas", value: counts.tasks },
+          { label: "Vencidos", value: counts.overdue, tone: counts.overdue > 0 ? "danger" : "default" },
+        ]}
+        actions={
+          <>
+            <div className="inline-flex items-center rounded-lg border border-border bg-background p-0.5">
+              <button
+                type="button"
+                onClick={handlePrevMonth}
+                className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+                title="Mes anterior"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span className="min-w-[140px] px-2 text-center text-xs font-bold tabular-nums text-foreground">
+                {MONTH_NAMES[month - 1]} {year}
+              </span>
+              <button
+                type="button"
+                onClick={handleNextMonth}
+                className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+                title="Mes siguiente"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center rounded-lg border border-border bg-background p-0.5">
-                <button
-                  type="button"
-                  onClick={handlePrevMonth}
-                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
-                  title="Mes anterior"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <span className="min-w-[140px] px-2 text-center text-xs font-bold text-foreground">
-                  {MONTH_NAMES[month - 1]} {year}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleNextMonth}
-                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
-                  title="Mes siguiente"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
+            <Button variant="outline" size="sm" onClick={handleGoToday} className="text-xs">
+              Hoy
+            </Button>
 
-              <Button variant="outline" size="sm" onClick={handleGoToday} className="text-xs">
-                Hoy
-              </Button>
+            <div className="inline-flex rounded-lg border border-border bg-muted p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode("month")}
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
+                  viewMode === "month"
+                    ? "bg-card text-foreground shadow-sm"
+                    : "text-muted-foreground"
+                }`}
+              >
+                <CalendarIcon className="h-3.5 w-3.5" />
+                Mes
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("list")}
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
+                  viewMode === "list"
+                    ? "bg-card text-foreground shadow-sm"
+                    : "text-muted-foreground"
+                }`}
+              >
+                <List className="h-3.5 w-3.5" />
+                Agenda
+              </button>
+            </div>
+          </>
+        }
+      />
 
-              <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setViewMode("month")}
-                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
-                    viewMode === "month"
-                      ? "bg-card text-foreground shadow-sm"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  <CalendarIcon className="h-3.5 w-3.5" />
-                  Mes
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("list")}
-                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
-                    viewMode === "list"
-                      ? "bg-card text-foreground shadow-sm"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  <List className="h-3.5 w-3.5" />
-                  Agenda
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* KPIs del mes */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-            <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 px-3 py-2">
-              <div className="text-[10px] font-bold uppercase text-sky-700">
-                Salidas viajes
-              </div>
-              <div className="text-lg font-black text-sky-700">
-                {counts.tripDepartures}
-              </div>
-            </div>
-            <div className="rounded-xl border border-purple-500/20 bg-purple-500/5 px-3 py-2">
-              <div className="text-[10px] font-bold uppercase text-purple-700">
-                Salidas paquetes
-              </div>
-              <div className="text-lg font-black text-purple-700">
-                {counts.packageDepartures}
-              </div>
-            </div>
-            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-3 py-2">
-              <div className="text-[10px] font-bold uppercase text-amber-700">
-                Pagos / Depósitos
-              </div>
-              <div className="text-lg font-black text-amber-700">
-                {counts.paymentsDue}
-              </div>
-            </div>
-            <div className="rounded-xl border border-border bg-muted/20 px-3 py-2">
-              <div className="text-[10px] font-bold uppercase text-muted-foreground">
-                Tareas pendientes
-              </div>
-              <div className="text-lg font-black text-foreground">{counts.tasks}</div>
-            </div>
-            <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 px-3 py-2">
-              <div className="text-[10px] font-bold uppercase text-rose-600">
-                Vencidos
-              </div>
-              <div className="text-lg font-black text-rose-600">{counts.overdue}</div>
-            </div>
-          </div>
-
+      {/* Barra de filtros de categoría */}
+      <div className="border-b border-border bg-subtle px-4 py-3 sm:px-6">
+        <div className="mx-auto max-w-7xl">
           {/* Filtros de categoría */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -385,7 +345,7 @@ export function OperationsCalendarClient({
               onClick={() => setOnlyOverdue((v) => !v)}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
                 onlyOverdue
-                  ? "border-rose-500/40 bg-rose-500/15 text-rose-600"
+                  ? "border-rose-500/40 bg-danger-tint text-danger-text"
                   : "border-border bg-background text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -407,7 +367,7 @@ export function OperationsCalendarClient({
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-5">
             {/* Rejilla mensual */}
             <div className="xl:col-span-3 rounded-xl border border-border bg-card overflow-hidden">
-              <div className="grid grid-cols-7 border-b border-border bg-muted/30">
+              <div className="grid grid-cols-7 border-b border-border bg-subtle">
                 {WEEKDAYS.map((dayName) => (
                   <div
                     key={dayName}
@@ -423,7 +383,7 @@ export function OperationsCalendarClient({
                     return (
                       <div
                         key={`blank-${idx}`}
-                        className="min-h-[96px] bg-muted/10 p-1.5"
+                        className="min-h-[96px] bg-subtle p-1.5"
                       />
                     );
                   }
@@ -437,8 +397,8 @@ export function OperationsCalendarClient({
                       onClick={() => setSelectedDate(cell.iso!)}
                       className={`min-h-[96px] p-1.5 text-left align-top transition-colors flex flex-col gap-1 ${
                         isSelected
-                          ? "bg-brand/5 ring-1 ring-inset ring-brand"
-                          : "hover:bg-accent/40"
+                          ? "bg-brand-tint ring-1 ring-inset ring-brand"
+                          : "hover:bg-accent"
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -464,7 +424,7 @@ export function OperationsCalendarClient({
                             key={ev.id}
                             className={`truncate rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
                               ev.isOverdue
-                                ? "bg-rose-500/15 text-rose-700 border-rose-500/30"
+                                ? "bg-danger-tint text-danger-text border-danger-soft"
                                 : TYPE_STYLE[ev.type].pill
                             }`}
                             title={ev.title}
@@ -513,7 +473,7 @@ export function OperationsCalendarClient({
                           {CALENDAR_EVENT_TYPE_LABELS[ev.type]}
                         </span>
                         {ev.isOverdue && (
-                          <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-rose-600">
+                          <span className="rounded bg-danger-tint px-1.5 py-0.5 text-[9px] font-bold uppercase text-danger-text">
                             Vencido
                           </span>
                         )}
@@ -525,7 +485,7 @@ export function OperationsCalendarClient({
                         </div>
                       )}
                       {ev.amountLabel && (
-                        <div className="text-xs font-extrabold text-amber-700">
+                        <div className="text-xs font-extrabold text-warning-text">
                           {ev.amountLabel}
                         </div>
                       )}
@@ -548,7 +508,7 @@ export function OperationsCalendarClient({
                             </Link>
                             <Link
                               href={`/inbox?contact=${ev.contactId}`}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-success-text hover:underline"
                             >
                               <MessageSquare className="h-3 w-3" />
                               Chat
@@ -559,7 +519,7 @@ export function OperationsCalendarClient({
                           <button
                             type="button"
                             onClick={() => void handleCompleteTask(ev.taskId!)}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 hover:underline"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-success-text hover:underline"
                           >
                             <CheckCircle2 className="h-3 w-3" />
                             Completar
@@ -597,7 +557,7 @@ export function OperationsCalendarClient({
                         {CALENDAR_EVENT_TYPE_LABELS[ev.type]}
                       </span>
                       {ev.isOverdue && (
-                        <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-rose-600">
+                        <span className="rounded-full bg-danger-tint px-2 py-0.5 text-[10px] font-bold uppercase text-danger-text">
                           Vencido
                         </span>
                       )}
@@ -610,7 +570,7 @@ export function OperationsCalendarClient({
 
                   <div className="flex items-center gap-2 shrink-0">
                     {ev.amountLabel && (
-                      <span className="text-sm font-extrabold text-amber-700 mr-2">
+                      <span className="text-sm font-extrabold text-warning-text mr-2">
                         {ev.amountLabel}
                       </span>
                     )}
@@ -619,7 +579,7 @@ export function OperationsCalendarClient({
                         size="sm"
                         variant="outline"
                         onClick={() => void handleCompleteTask(ev.taskId!)}
-                        className="h-8 gap-1 text-xs text-emerald-600 border-emerald-500/30"
+                        className="h-8 gap-1 text-xs text-success-text border-success-soft"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Completar

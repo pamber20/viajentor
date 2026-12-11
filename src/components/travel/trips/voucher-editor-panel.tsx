@@ -381,7 +381,7 @@ export function VoucherEditorPanel({
               variant="outline"
               disabled={isDownloadingPdf}
               onClick={onDownloadPdf}
-              className="h-8 text-xs text-brand border-brand/30 hover:bg-brand-soft disabled:opacity-60"
+              className="h-8 text-xs text-brand border-brand-soft hover:bg-brand-soft disabled:opacity-60"
             >
               {isDownloadingPdf ? (
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -443,17 +443,17 @@ export function VoucherEditorPanel({
       </div>
 
       {isFullyPaid === false && (
-        <div className="p-3.5 text-xs rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 flex items-start gap-2.5">
-          <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+        <div className="p-3.5 text-xs rounded-xl bg-warning-tint border border-warning-soft text-warning-text flex items-start gap-2.5">
+          <AlertCircle className="h-4 w-4 text-warning-text shrink-0 mt-0.5" />
           <div className="space-y-0.5">
-            <span className="font-bold text-amber-950 block">
+            <span className="font-bold text-warning-text block">
               Gestión de Voucher Bloqueada
             </span>
             <p>
               Los vouchers de servicios solo se pueden gestionar y emitir una vez la reserva haya sido pagada en su totalidad por el cliente.
             </p>
             {balanceRemaining !== undefined && balanceRemaining > 0 && (
-              <p className="font-semibold text-amber-950">
+              <p className="font-semibold text-warning-text">
                 Saldo pendiente de pago: {quote.currency} {balanceRemaining.toLocaleString("es-CO")}
               </p>
             )}
@@ -474,7 +474,7 @@ export function VoucherEditorPanel({
           onClick={() => setActiveTab("flight")}
           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${
             activeTab === "flight"
-              ? "bg-brand text-brand-foreground shadow-xs"
+              ? "bg-brand text-brand-foreground shadow-sm"
               : "text-text-3 hover:text-foreground hover:bg-muted"
           }`}
         >
@@ -487,7 +487,7 @@ export function VoucherEditorPanel({
           onClick={() => setActiveTab("hotel")}
           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${
             activeTab === "hotel"
-              ? "bg-brand text-brand-foreground shadow-xs"
+              ? "bg-brand text-brand-foreground shadow-sm"
               : "text-text-3 hover:text-foreground hover:bg-muted"
           }`}
         >
@@ -500,7 +500,7 @@ export function VoucherEditorPanel({
           onClick={() => setActiveTab("transfers")}
           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${
             activeTab === "transfers"
-              ? "bg-brand text-brand-foreground shadow-xs"
+              ? "bg-brand text-brand-foreground shadow-sm"
               : "text-text-3 hover:text-foreground hover:bg-muted"
           }`}
         >
@@ -513,7 +513,7 @@ export function VoucherEditorPanel({
           onClick={() => setActiveTab("activities")}
           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${
             activeTab === "activities"
-              ? "bg-brand text-brand-foreground shadow-xs"
+              ? "bg-brand text-brand-foreground shadow-sm"
               : "text-text-3 hover:text-foreground hover:bg-muted"
           }`}
         >
@@ -526,7 +526,7 @@ export function VoucherEditorPanel({
           onClick={() => setActiveTab("checklist")}
           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${
             activeTab === "checklist"
-              ? "bg-brand text-brand-foreground shadow-xs"
+              ? "bg-brand text-brand-foreground shadow-sm"
               : "text-text-3 hover:text-foreground hover:bg-muted"
           }`}
         >
@@ -541,7 +541,7 @@ export function VoucherEditorPanel({
         {activeTab === "flight" && (
           <div className="space-y-4">
             <div className="border-b pb-2">
-              <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-foreground ">
                 Datos de Vuelo y Localizador (PNR)
               </h4>
               <p className="text-[11px] text-text-3">
@@ -681,7 +681,7 @@ export function VoucherEditorPanel({
         {activeTab === "hotel" && (
           <div className="space-y-4">
             <div className="border-b pb-2">
-              <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-foreground ">
                 Datos de Hospedaje y Check-in
               </h4>
               <p className="text-[11px] text-text-3">
@@ -813,7 +813,7 @@ export function VoucherEditorPanel({
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b pb-2">
               <div>
-                <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-foreground ">
                   Traslados y Transporte Receptivo
                 </h4>
                 <p className="text-[11px] text-text-3">
@@ -850,7 +850,7 @@ export function VoucherEditorPanel({
                 {transfers.map((tr, index) => (
                   <div
                     key={tr.id}
-                    className="p-3 rounded-xl border bg-muted/20 space-y-3 text-xs"
+                    className="p-3 rounded-xl border bg-subtle space-y-3 text-xs"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-brand">
@@ -973,7 +973,7 @@ export function VoucherEditorPanel({
           <div className="space-y-4">
             <div className="flex items-center justify-between border-b pb-2">
               <div>
-                <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-foreground ">
                   Tours, Excursiones y Actividades
                 </h4>
                 <p className="text-[11px] text-text-3">
@@ -1002,7 +1002,7 @@ export function VoucherEditorPanel({
                 {activities.map((act, index) => (
                   <div
                     key={act.id}
-                    className="p-3 rounded-xl border bg-muted/20 space-y-3 text-xs"
+                    className="p-3 rounded-xl border bg-subtle space-y-3 text-xs"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-brand">
@@ -1111,7 +1111,7 @@ export function VoucherEditorPanel({
         {activeTab === "checklist" && (
           <div className="space-y-4">
             <div className="border-b pb-2">
-              <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-foreground ">
                 Requisitos de Viaje, Asistencia Médica y Recomendaciones
               </h4>
               <p className="text-[11px] text-text-3">

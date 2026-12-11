@@ -489,7 +489,7 @@ function ConnectForm({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="flex gap-2 p-1 bg-muted/60 rounded-lg max-w-xs">
+        <div className="flex gap-2 p-1 bg-muted rounded-lg max-w-xs">
           <Button
             type="button"
             variant={providerTab === "meta" ? "default" : "ghost"}
@@ -515,7 +515,7 @@ function ConnectForm({
         ) : (
           <div className="space-y-5">
         {embeddedConfig?.enabled ? (
-          <div className="rounded-lg border-2 border-primary/20 bg-primary/5 p-4 space-y-3">
+          <div className="rounded-lg border-2 border-brand-soft bg-brand-tint p-4 space-y-3">
             <div className="flex items-start gap-3">
               <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <div className="flex-1 space-y-1">
@@ -574,7 +574,7 @@ function ConnectForm({
             )}
           </div>
         ) : (
-          <div className="rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
+          <div className="rounded-md border bg-subtle p-3 text-xs text-muted-foreground">
             💡 <strong>Meta Tech Provider:</strong> Configura <code>META_APP_ID</code> y <code>META_APP_SECRET</code> en el servidor para habilitar el botón oficial de conexión en 1 clic (Embedded Signup).
           </div>
         )}
@@ -764,7 +764,7 @@ function YCloudForm({
 
   return (
     <div className="space-y-4 pt-1">
-      <div className="rounded-md border bg-muted/20 p-4 text-sm space-y-1.5">
+      <div className="rounded-md border bg-subtle p-4 text-sm space-y-1.5">
         <p className="font-medium text-foreground">Conexión con YCloud</p>
         <p className="text-muted-foreground text-xs leading-relaxed">
           Conecta tu número oficial de WhatsApp Business a través de la API de{" "}

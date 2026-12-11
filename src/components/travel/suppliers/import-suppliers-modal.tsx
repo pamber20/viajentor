@@ -337,9 +337,9 @@ export function ImportSuppliersModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
       <div className="relative w-full max-w-3xl rounded-2xl bg-card border shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Cabecera */}
-        <div className="flex items-center justify-between px-6 py-4 border-b bg-muted/20">
+        <div className="flex items-center justify-between px-6 py-4 border-b bg-subtle">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-brand-tint text-brand flex items-center justify-center">
               <Upload className="w-5 h-5" />
             </div>
             <div>
@@ -363,7 +363,7 @@ export function ImportSuppliersModal({
         {/* Contenido */}
         <div className="p-6 space-y-4 overflow-y-auto flex-1">
           {errorMessage && (
-            <div className="flex items-center gap-2 p-3 text-xs bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 rounded-xl">
+            <div className="flex items-center gap-2 p-3 text-xs bg-red-500/10 border border-red-500/30 text-red-600 rounded-xl">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMessage}</span>
             </div>
@@ -374,9 +374,9 @@ export function ImportSuppliersModal({
               {/* Zona de Drop / Carga de Archivo */}
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-border hover:border-brand/50 rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-center cursor-pointer transition-all hover:bg-muted/30 group"
+                className="border-2 border-dashed border-border hover:border-brand rounded-2xl p-8 flex flex-col items-center justify-center gap-3 text-center cursor-pointer transition-all hover:bg-accent group"
               >
-                <div className="w-14 h-14 rounded-2xl bg-brand/10 text-brand flex items-center justify-center group-hover:scale-105 transition-transform">
+                <div className="w-14 h-14 rounded-2xl bg-brand-tint text-brand flex items-center justify-center group-hover:scale-105 transition-transform">
                   <FileText className="w-7 h-7" />
                 </div>
                 <div>
@@ -397,7 +397,7 @@ export function ImportSuppliersModal({
               </div>
 
               {/* Botón de Plantilla */}
-              <div className="flex items-center justify-between p-4 rounded-xl border bg-muted/20">
+              <div className="flex items-center justify-between p-4 rounded-xl border bg-subtle">
                 <div className="text-xs">
                   <span className="font-semibold text-foreground block">
                     ¿No tienes el formato listo?
@@ -421,7 +421,7 @@ export function ImportSuppliersModal({
           ) : (
             <div className="space-y-4">
               {/* Resumen del archivo */}
-              <div className="flex items-center justify-between p-3 rounded-xl border bg-muted/30 text-xs">
+              <div className="flex items-center justify-between p-3 rounded-xl border bg-subtle text-xs">
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-brand" />
                   <span className="font-bold text-foreground truncate max-w-xs">
@@ -430,12 +430,12 @@ export function ImportSuppliersModal({
                   <span className="text-text-3">({parsedRows.length} filas detectadas)</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="flex items-center gap-1 font-semibold text-success-text">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     {validCount} válidos
                   </span>
                   {invalidCount > 0 && (
-                    <span className="flex items-center gap-1 font-semibold text-red-600 dark:text-red-400">
+                    <span className="flex items-center gap-1 font-semibold text-red-600">
                       <AlertCircle className="w-3.5 h-3.5" />
                       {invalidCount} con errores
                     </span>
@@ -445,7 +445,7 @@ export function ImportSuppliersModal({
                     variant="ghost"
                     size="sm"
                     onClick={resetState}
-                    className="text-text-3 hover:text-red-600 h-7 px-2"
+                    className="text-text-3 hover:text-danger-text h-7 px-2"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>
@@ -455,7 +455,7 @@ export function ImportSuppliersModal({
               {/* Tabla de Previsualización */}
               <div className="border rounded-xl overflow-hidden max-h-64 overflow-y-auto">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-muted/60 text-text-2 font-bold sticky top-0 border-b">
+                  <thead className="bg-muted text-text-2 font-bold sticky top-0 border-b">
                     <tr>
                       <th className="p-2.5">Nombre</th>
                       <th className="p-2.5">Tipo</th>
@@ -468,7 +468,7 @@ export function ImportSuppliersModal({
                     {parsedRows.map((r) => (
                       <tr
                         key={r.id}
-                        className={!r.isValid ? "bg-red-500/5 text-red-700 dark:text-red-300" : ""}
+                        className={!r.isValid ? "bg-red-500/5 text-red-700" : ""}
                       >
                         <td className="p-2.5 font-semibold">{r.name || "(Sin nombre)"}</td>
                         <td className="p-2.5 capitalize">{r.type}</td>
@@ -480,7 +480,7 @@ export function ImportSuppliersModal({
                         <td className="p-2.5">{r.commission ? `${r.commission}%` : "-"}</td>
                         <td className="p-2.5 text-center">
                           {r.isValid ? (
-                            <span className="inline-flex items-center text-emerald-600 dark:text-emerald-400 font-bold">
+                            <span className="inline-flex items-center text-success-text font-bold">
                               ✓
                             </span>
                           ) : (
@@ -499,7 +499,7 @@ export function ImportSuppliersModal({
         </div>
 
         {/* Pie de modal */}
-        <div className="flex items-center justify-between px-6 py-4 border-t bg-muted/10">
+        <div className="flex items-center justify-between px-6 py-4 border-t bg-subtle">
           <Button
             type="button"
             variant="outline"
@@ -514,7 +514,7 @@ export function ImportSuppliersModal({
               type="button"
               onClick={handleImportSubmit}
               disabled={isImporting || validCount === 0}
-              className="gap-2 bg-brand text-brand-foreground hover:bg-brand/90 font-bold"
+              className="gap-2 bg-brand text-brand-foreground hover:bg-brand-hover font-bold"
             >
               {isImporting ? (
                 <>

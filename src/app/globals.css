@@ -345,9 +345,9 @@
     );
   }
 
-  /* Etiqueta editorial en mono: "01 · BANDEJA", "ETAPA", "NOTAS" */
+  /* Etiqueta de grupo en barra lateral y encabezados compactos (sin abuso de mono) */
   .kicker {
-    @apply font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-text-3;
+    @apply text-[11px] font-semibold tracking-[0.04em] text-text-3;
   }
 }
 

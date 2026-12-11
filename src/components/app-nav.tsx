@@ -174,7 +174,7 @@ export function AppNav({
             value={activeOrganizationId ?? ""}
             onChange={(e) => void handleSwitchOrganization(e.target.value)}
             className={cn(
-              "w-full truncate rounded-sm border bg-background/60 px-2 py-1.5 text-xs font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-ring",
+              "w-full truncate rounded-sm border bg-subtle px-2 py-1.5 text-xs font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-ring",
               impersonating && "border-warning-text text-warning-text"
             )}
           >

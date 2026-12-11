@@ -316,7 +316,7 @@ export function EmailSettingsClient({
           </div>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-muted/20 px-4 divide-y divide-border/60">
+        <div className="rounded-xl border border-border/80 bg-subtle px-4 divide-y divide-border/60">
           <ToggleRow
             label="Usar SSL/TLS directo (puerto 465)"
             description="Desactívalo para STARTTLS estándar en puerto 587."

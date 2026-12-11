@@ -71,7 +71,7 @@ export function ContactQuotesWidget({
           {quotes.slice(0, 5).map((q) => (
             <div
               key={q.id}
-              className="flex items-center justify-between rounded-lg border bg-card p-2 text-xs shadow-2xs hover:border-brand/40 transition"
+              className="flex items-center justify-between rounded-lg border bg-card p-2 text-xs shadow-sm hover:border-brand transition"
             >
               <div className="min-w-0 flex-1 pr-2">
                 <div className="flex items-center gap-1.5">
@@ -107,7 +107,7 @@ export function ContactQuotesWidget({
                   <button
                     type="button"
                     onClick={() => setConvertQuote(q)}
-                    className="rounded p-1 text-emerald-600 hover:bg-emerald-500/10"
+                    className="rounded p-1 text-success-text hover:bg-success-tint"
                     title="Confirmar reserva"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />

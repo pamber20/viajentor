@@ -103,9 +103,9 @@ export function PackageSelectorModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="relative w-full max-w-4xl max-h-[88vh] bg-card rounded-2xl shadow-2xl border border-border flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="p-6 border-b border-border flex items-center justify-between bg-muted/30">
+        <div className="p-6 border-b border-border flex items-center justify-between bg-subtle">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
+            <div className="h-10 w-10 rounded-xl bg-brand-tint text-primary flex items-center justify-center font-bold">
               <Package className="h-5 w-5" />
             </div>
             <div>
@@ -188,7 +188,7 @@ export function PackageSelectorModal({
                 return (
                   <div
                     key={pkg.id}
-                    className="border border-border rounded-xl p-4 bg-card hover:border-primary/50 hover:shadow-md transition-all flex flex-col justify-between group"
+                    className="border border-border rounded-xl p-4 bg-card hover:border-brand hover:shadow-md transition-all flex flex-col justify-between group"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-2">
@@ -197,10 +197,10 @@ export function PackageSelectorModal({
                             <span
                               className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full ${
                                 pkg.status === "active"
-                                  ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
+                                  ? "bg-success-tint text-success-text border border-success-soft"
                                   : pkg.status === "draft"
-                                  ? "bg-amber-500/10 text-amber-600 border border-amber-500/20"
-                                  : "bg-slate-500/10 text-slate-600 border border-slate-500/20"
+                                  ? "bg-warning-tint text-warning-text border border-warning-soft"
+                                  : "bg-muted text-text-2 border border-border"
                               }`}
                             >
                               {pkg.status === "active"
@@ -248,7 +248,7 @@ export function PackageSelectorModal({
                       {/* Iconos de servicios */}
                       <div className="flex flex-wrap items-center gap-1.5 py-2 border-t border-border/60">
                         {services.hasFlight && (
-                          <span className="inline-flex items-center gap-1 text-[11px] bg-sky-500/10 text-sky-700 px-2 py-0.5 rounded font-medium">
+                          <span className="inline-flex items-center gap-1 text-[11px] bg-info-tint text-info-text px-2 py-0.5 rounded font-medium">
                             <Plane className="h-3 w-3" /> Vuelos
                           </span>
                         )}
@@ -258,17 +258,17 @@ export function PackageSelectorModal({
                           </span>
                         )}
                         {services.hasTransfers && (
-                          <span className="inline-flex items-center gap-1 text-[11px] bg-amber-500/10 text-amber-700 px-2 py-0.5 rounded font-medium">
+                          <span className="inline-flex items-center gap-1 text-[11px] bg-warning-tint text-warning-text px-2 py-0.5 rounded font-medium">
                             <Car className="h-3 w-3" /> Traslados
                           </span>
                         )}
                         {services.hasActivities && (
-                          <span className="inline-flex items-center gap-1 text-[11px] bg-emerald-500/10 text-emerald-700 px-2 py-0.5 rounded font-medium">
+                          <span className="inline-flex items-center gap-1 text-[11px] bg-success-tint text-success-text px-2 py-0.5 rounded font-medium">
                             <Compass className="h-3 w-3" /> Tours
                           </span>
                         )}
                         {services.hasAssistance && (
-                          <span className="inline-flex items-center gap-1 text-[11px] bg-rose-500/10 text-rose-700 px-2 py-0.5 rounded font-medium">
+                          <span className="inline-flex items-center gap-1 text-[11px] bg-danger-tint text-danger-text px-2 py-0.5 rounded font-medium">
                             <ShieldCheck className="h-3 w-3" /> Asistencia Seguro
                           </span>
                         )}
@@ -342,7 +342,7 @@ export function PackageSelectorModal({
                           setPickingPkg(null);
                           onSelect(target, dep.id);
                         }}
-                        className="w-full flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3 text-left hover:border-primary hover:bg-primary/5 transition-all"
+                        className="w-full flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3 text-left hover:border-primary hover:bg-brand-tint transition-all"
                       >
                         <div>
                           <div className="text-xs font-bold text-foreground">
@@ -375,7 +375,7 @@ export function PackageSelectorModal({
         </div>
 
         {/* Footer info */}
-        <div className="p-4 border-t border-border bg-muted/20 flex items-center justify-between text-xs text-muted-foreground">
+        <div className="p-4 border-t border-border bg-subtle flex items-center justify-between text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
             <AlertCircle className="h-4 w-4 text-primary shrink-0" />
             <span>

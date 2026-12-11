@@ -441,7 +441,7 @@ export default function TenantsPage() {
                     <tr
                       key={t.id}
                       className={cn(
-                        "transition-colors hover:bg-subtle/60",
+                        "transition-colors hover:bg-accent",
                         isCurrent && "bg-brand-tint/20"
                       )}
                     >
@@ -451,7 +451,7 @@ export default function TenantsPage() {
                       >
                         <div className="flex items-center gap-2">
                           <span
-                            className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-black/15 shadow-2xs"
+                            className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-black/15 shadow-sm"
                             style={{ backgroundColor: t.branding?.accent ?? "#0d5bff" }}
                             title={`Color propio de marca: ${t.branding?.accent ?? "#0d5bff"}`}
                           />
@@ -724,7 +724,7 @@ export default function TenantsPage() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-border/80 bg-muted/20 p-3.5 space-y-2.5">
+              <div className="rounded-lg border border-border/80 bg-subtle p-3.5 space-y-2.5">
                 <p className="text-xs font-semibold text-foreground">
                   Canales habilitados para esta organización
                 </p>
@@ -902,7 +902,7 @@ export default function TenantsPage() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-border/80 bg-muted/20 p-3.5 space-y-2.5">
+              <div className="rounded-lg border border-border/80 bg-subtle p-3.5 space-y-2.5">
                 <p className="text-xs font-semibold text-foreground">
                   Canales habilitados para esta organización
                 </p>
