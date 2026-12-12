@@ -11,6 +11,7 @@ import {
   resolveNavAccentSet,
   type AccentSet,
   type Branding,
+  type SidebarTone,
 } from "@/lib/branding";
 import {
   CURRENCY_GROUPS,
@@ -62,6 +63,7 @@ export function BrandingClient({
   const [name, setName] = useState("");
   const [accent, setAccent] = useState<string>(DEFAULT_BRANDING.accent);
   const [currency, setCurrency] = useState<Currency>(DEFAULT_CURRENCY);
+  const [sidebarTone, setSidebarTone] = useState<SidebarTone>("dark");
   const [agency, setAgency] = useState<AgencyBranding>({
     profitability: 75,
     freelanceCommission: 10,
@@ -79,6 +81,7 @@ export function BrandingClient({
           setName(d.branding.name);
           setAccent(d.branding.accent);
           if (d.branding.currency) setCurrency(d.branding.currency);
+          setSidebarTone(d.branding.sidebarTone === "light" ? "light" : "dark");
           if (d.branding.agency) setAgency(d.branding.agency);
         }
         setLoaded(true);
@@ -100,7 +103,7 @@ export function BrandingClient({
     const res = await fetch("/api/settings/branding", {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: name.trim(), accent, currency, agency }),
+      body: JSON.stringify({ name: name.trim(), accent, currency, sidebarTone, agency }),
     }).catch(() => null);
     setSaving(false);
     if (!res?.ok) {
@@ -208,17 +211,55 @@ export function BrandingClient({
             </p>
           </div>
 
-          {/* Vista previa: el bicolor real en miniatura, con el color que se
-              está eligiendo (aún sin guardar). A la izquierda la barra, con la
-              misma clase (`nav-dark`) y el mismo renglón activo que la de
-              verdad; a la derecha la página en el tema activo, con su botón. */}
+          <div className="space-y-2">
+            <Label>Color de la barra lateral</Label>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSidebarTone("dark")}
+                className={cn(
+                  "flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors",
+                  sidebarTone === "dark"
+                    ? "border-text-2 bg-secondary text-foreground"
+                    : "border-border-strong hover:bg-accent"
+                )}
+              >
+                <span className="h-4 w-4 rounded-full border border-border-strong bg-[#0b1327]" />
+                Oscura (azul marino)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSidebarTone("light")}
+                className={cn(
+                  "flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors",
+                  sidebarTone === "light"
+                    ? "border-text-2 bg-secondary text-foreground"
+                    : "border-border-strong hover:bg-accent"
+                )}
+              >
+                <span className="h-4 w-4 rounded-full border border-border-strong bg-card" />
+                Clara (sigue el tema)
+              </button>
+            </div>
+            <p className="text-xs text-text-3">
+              También puedes contraer la barra lateral a solo íconos desde el botón en la parte superior del menú.
+            </p>
+          </div>
+
+          {/* Vista previa: refleja en vivo el color de acento y el tono elegido
+              para la barra lateral (oscura azul marino o clara). */}
           <div
             aria-label="Vista previa de la marca"
             className="flex flex-col overflow-hidden rounded-md border border-border-strong sm:flex-row"
           >
             <div
-              className="nav-dark shrink-0 bg-subtle p-3 text-foreground sm:w-60"
-              style={accentVars(navSet)}
+              className={cn(
+                "shrink-0 p-3 text-foreground sm:w-60",
+                sidebarTone === "dark"
+                  ? "nav-dark bg-subtle"
+                  : "bg-card"
+              )}
+              style={accentVars(sidebarTone === "dark" ? navSet : previewSet)}
             >
               <div className="px-2 pt-0.5">
                 <BrandLogo

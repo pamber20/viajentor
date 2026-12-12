@@ -19,6 +19,9 @@ export type AccentSet = {
 /** El acento se deriva distinto según el tema activo. */
 export type ThemeMode = "light" | "dark";
 
+/** Tono visual de la barra lateral configurado en Ajustes → Marca. */
+export type SidebarTone = "dark" | "light";
+
 /**
  * Icono subido. Solo el tipo y una versión: el binario vive en el volumen de
  * medios, porque `organization.metadata` se lee en CADA render de página y
@@ -44,6 +47,8 @@ export type Branding = {
   currency: Currency;
   /** `null` = se dibuja con la inicial sobre el acento (ver `lib/favicon`). */
   favicon: BrandingFavicon | null;
+  /** Tono de la barra lateral: azul marino fijo (`dark`) o clara siguiendo el tema (`light`). */
+  sidebarTone?: SidebarTone;
   /** Datos comerciales y legales de la agencia de viajes (Viajentor). */
   agency?: AgencyBranding;
 };
@@ -55,6 +60,7 @@ export const DEFAULT_BRANDING: Branding = {
   accent: "#0d5bff",
   currency: DEFAULT_CURRENCY,
   favicon: null,
+  sidebarTone: "dark",
 };
 
 /**
@@ -320,7 +326,9 @@ export function normalizeBranding(input: Partial<Branding> | null): Branding {
         socialMedia: input.agency.socialMedia,
       }
     : undefined;
-  return { name, accent, currency, favicon, agency };
+  const sidebarTone: SidebarTone =
+    input?.sidebarTone === "light" ? "light" : "dark";
+  return { name, accent, currency, favicon, sidebarTone, agency };
 }
 
 /** Extrae y normaliza el branding a partir del JSON de metadata de la organización */

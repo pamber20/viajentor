@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, ShieldAlert } from "lucide-react";
 import { accentCssVariables, type Branding } from "@/lib/branding";
+import type { SidebarState } from "@/lib/sidebar";
 import type { ThemePreference } from "@/lib/theme";
 import type { ResolvedCommit } from "@/lib/version";
 import type { AccessibleOrganization } from "@/server/tenants";
@@ -32,6 +33,7 @@ export function AppShell({
   activeOrganizationName,
   accessibleOrganizations = [],
   theme,
+  sidebarState = "expanded",
   commit,
   agenda = false,
   kicker,
@@ -47,6 +49,7 @@ export function AppShell({
   activeOrganizationName?: string;
   accessibleOrganizations?: AccessibleOrganization[];
   theme: ThemePreference;
+  sidebarState?: SidebarState;
   /** Commit resuelto en el servidor, con su procedencia (ver `resolveCommit`). */
   commit?: ResolvedCommit;
   /** 015 — ¿esta instancia tiene agenda? Lo decide el servidor. */
@@ -128,6 +131,7 @@ export function AppShell({
         activeOrganizationId={activeOrganizationId}
         accessibleOrganizations={accessibleOrganizations}
         theme={theme}
+        initialSidebarState={sidebarState}
         agenda={agenda}
         kicker={kicker}
         open={navOpen}
@@ -135,9 +139,14 @@ export function AppShell({
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Misma pieza que la barra lateral (`nav-dark`): en el teléfono la
-            franja azul marino de arriba es lo que queda del bicolor. */}
-        <header className="nav-dark flex h-12 shrink-0 items-center gap-1.5 border-b bg-subtle px-2 text-foreground lg:hidden">
+        {/* En el teléfono respeta el tono de la barra lateral elegido en Marca. */}
+        <header
+          className={
+            branding.sidebarTone === "light"
+              ? "flex h-12 shrink-0 items-center gap-1.5 border-b border-border bg-card px-2 text-foreground lg:hidden"
+              : "nav-dark flex h-12 shrink-0 items-center gap-1.5 border-b bg-subtle px-2 text-foreground lg:hidden"
+          }
+        >
           <button
             onClick={() => setNavOpen(true)}
             aria-label="Abrir el menú"

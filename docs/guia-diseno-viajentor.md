@@ -8,7 +8,7 @@ Este documento define el esquema estándar que deben seguir **todas las seccione
 
 1. **Mesa operativa editorial para agencias de viajes:** la interfaz prioriza el dato accionable (destinos, fechas, pasajeros, tarifas, saldos y vencimientos) sobre la decoración.
 2. **Coherencia estructural al navegar:** cambiar entre *Cotizaciones*, *Paquetes*, *Viajes*, *Pagos*, *Vouchers*, *Proveedores*, *Seguimiento* o *Calendario Operativo* debe sentirse como una sola aplicación con la misma cabecera, barra de filtros, ritmo y estados de interacción.
-3. **Un solo acento dominante:** la barra lateral azul marino (`.nav-dark`) funciona como ancla neutra y el color white-label de la agencia (`--accent` / `brand-*`) guía únicamente las acciones primarias y el elemento activo.
+3. **Un solo acento dominante:** la barra lateral (configurable en **Ajustes → Marca** entre oscura azul marino `.nav-dark` o clara siguiendo el tema, y colapsable entre `224px` expandida por defecto y `60px` solo íconos con tooltips) funciona como ancla neutra y el color white-label de la agencia (`--accent` / `brand-*`) guía únicamente las acciones primarias y el elemento activo.
 4. **Accesibilidad y contraste garantizados (WCAG AA):** ningún componente puede romper el modo oscuro ni los pisos validados en `tests/unit/contraste-temas.test.ts`.
 5. **Lenguaje claro de agencia:** textos en voz activa, *Sentence case* (sin abusar de MAYÚSCULAS), orientados al asesor turístico y no a la arquitectura interna.
 

@@ -8,6 +8,7 @@ import {
   type SessionContext,
 } from "@/lib/auth/session";
 import { normalizeThemePreference, THEME_COOKIE } from "@/lib/theme";
+import { normalizeSidebarState, SIDEBAR_COOKIE } from "@/lib/sidebar";
 import { getBranding } from "@/server/branding";
 import { AppShell } from "@/components/app-shell";
 import { resolveCommit } from "@/lib/version";
@@ -68,9 +69,9 @@ export default async function AppLayout({
       listUserOrganizations(session.userId, Boolean(session.isSuperAdmin)),
     ]);
 
-  const theme = normalizeThemePreference(
-    (await cookies()).get(THEME_COOKIE)?.value
-  );
+  const cookieStore = await cookies();
+  const theme = normalizeThemePreference(cookieStore.get(THEME_COOKIE)?.value);
+  const sidebarState = normalizeSidebarState(cookieStore.get(SIDEBAR_COOKIE)?.value);
 
   const orgChannels = await enabledChannelsForOrg(session.organizationId);
 
@@ -85,6 +86,7 @@ export default async function AppLayout({
       activeOrganizationName={session.organizationName ?? branding.name}
       accessibleOrganizations={accessibleOrganizations}
       theme={theme}
+      sidebarState={sidebarState}
       commit={resolveCommit()}
       agenda={agendaEnabled()}
       kicker={navKicker([...orgChannels])}

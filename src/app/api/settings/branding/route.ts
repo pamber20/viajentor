@@ -60,6 +60,7 @@ const putSchema = z.object({
   accent: z.string().refine(isValidHex, "Color hex inválido (#rrggbb)"),
   /** La moneda del negocio: la única que el tablero suma. */
   currency: z.enum(CURRENCIES),
+  sidebarTone: z.enum(["dark", "light"]).optional(),
   agency: agencySchema,
 });
 
