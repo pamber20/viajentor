@@ -439,7 +439,7 @@ export function VouchersClient() {
                 <div
                   key={item.quoteId}
                   className={cn(
-                    "relative flex flex-col justify-between gap-4 rounded-md border bg-card p-4 transition-shadow hover:shadow-sm md:flex-row md:items-center",
+                    "group relative flex flex-col justify-between gap-4 rounded-xl border bg-card p-4 shadow-sm transition-all duration-150 hover:border-brand hover:shadow-md md:flex-row md:items-center",
                     item.hasVoucher ? "border-border" : "border-dashed border-border-strong bg-subtle"
                   )}
                 >

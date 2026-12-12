@@ -371,16 +371,16 @@ export function TripsClient({
                 <div
                   key={t.id}
                   onClick={() => setSelectedTrip(t)}
-                  className="group flex flex-col justify-between rounded-xl border bg-card p-4 shadow-sm transition hover:shadow-md cursor-pointer hover:border-brand"
+                  className="group flex flex-col justify-between rounded-xl border border-border bg-card p-4 shadow-sm transition-all duration-150 cursor-pointer hover:border-brand hover:shadow-md"
                 >
                   <div className="space-y-3">
                     {/* Header */}
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="font-mono text-xs font-extrabold text-brand">
+                        <span className="font-mono text-xs font-extrabold text-brand-ink">
                           {t.bookingNumber ?? t.quoteNumber}
                         </span>
-                        <h3 className="font-bold text-sm text-foreground mt-0.5">
+                        <h3 className="font-bold text-sm text-foreground mt-0.5 transition-colors group-hover:text-brand-ink">
                           {t.clientName}
                         </h3>
                       </div>
@@ -411,8 +411,8 @@ export function TripsClient({
 
                     {/* Financial summary */}
                     <div className="flex items-baseline justify-between pt-1">
-                      <span className="text-[11px] text-text-3 font-medium">Inversión:</span>
-                      <span className="text-base font-extrabold text-foreground">
+                      <span className="text-[11px] text-text-3 font-medium">Inversión</span>
+                      <span className="text-base font-extrabold tabular-nums text-foreground">
                         {formatCurrency(t.totals.finalTotal, t.currency)}
                       </span>
                     </div>

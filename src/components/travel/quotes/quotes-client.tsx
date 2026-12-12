@@ -247,16 +247,16 @@ export function QuotesClient({
               return (
                 <div
                   key={q.id}
-                  className="flex flex-col justify-between rounded-xl border bg-card p-4 shadow-sm transition hover:shadow-sm"
+                  className="group flex flex-col justify-between rounded-xl border border-border bg-card p-4 shadow-sm transition-all duration-150 hover:border-brand hover:shadow-md"
                 >
                   <div className="space-y-3">
                     {/* Header info */}
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="font-mono text-xs font-bold text-brand">
+                        <span className="font-mono text-xs font-bold text-brand-ink">
                           {q.quoteNumber}
                         </span>
-                        <h3 className="font-bold text-sm text-foreground mt-0.5">
+                        <h3 className="font-bold text-sm text-foreground mt-0.5 transition-colors group-hover:text-brand-ink">
                           {q.clientName}
                         </h3>
                       </div>

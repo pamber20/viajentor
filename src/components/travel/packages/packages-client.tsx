@@ -352,7 +352,7 @@ export function PackagesClient() {
                   </div>
 
                   {/* Title & Destination */}
-                  <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                  <h3 className="text-lg font-bold text-foreground transition-colors group-hover:text-brand-ink line-clamp-1">
                     {pkg.title}
                   </h3>
 
