@@ -3,9 +3,10 @@ import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { publish } from "@/server/events/bus";
 import { runAgentTurn } from "@/server/ai/pipeline";
-import { renderKb } from "@/server/ai/prompts";
+import { renderKb, renderPackagesCatalog } from "@/server/ai/prompts";
 import { computeScore, judgeCase } from "@/server/lab/judge";
 import { PERSONAS, type Persona } from "@/server/lab/personas";
+import { listPackages } from "@/server/travel/packages";
 
 /**
  * Runner del Laboratorio (FR-030/FR-034): corrida en segundo plano DENTRO del
@@ -92,6 +93,11 @@ async function runAllCases(
     .where(eq(schema.kbEntry.organizationId, organizationId));
   const kbText = renderKb(kbEntries);
 
+  const activePackages = await listPackages(organizationId, {
+    status: "active",
+  }).catch(() => []);
+  const packagesText = renderPackagesCatalog(activePackages);
+
   const profileRows = await db
     .select()
     .from(schema.agentProfile)
@@ -133,6 +139,7 @@ async function runAllCases(
       transcript,
       kbText,
       behaviorText,
+      packagesText,
     });
 
     await db

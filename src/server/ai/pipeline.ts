@@ -377,16 +377,20 @@ export async function runAgentTurn(
       return leido;
     }
     case "create_quote": {
-      const quoteSaved = await handleCreateQuoteAction({
-        organizationId,
-        contactId: conversation.contactId,
-        action,
-      });
-      if (quoteSaved) {
-        publish(organizationId, {
-          type: "conversation.updated",
-          data: { conversation: { id: conversationId } },
+      // En sandbox del Laboratorio (isTest) no se persisten cotizaciones reales
+      // en /quotes para mantener limpia la operación comercial de la agencia.
+      if (!conversation.isTest) {
+        const quoteSaved = await handleCreateQuoteAction({
+          organizationId,
+          contactId: conversation.contactId,
+          action,
         });
+        if (quoteSaved) {
+          publish(organizationId, {
+            type: "conversation.updated",
+            data: { conversation: { id: conversationId } },
+          });
+        }
       }
       if (action.reply) {
         await deliverReply(conversation, action.reply);

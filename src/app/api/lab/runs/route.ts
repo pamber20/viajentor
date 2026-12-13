@@ -3,7 +3,9 @@ import { apiError, withAuth, withConfigAuth } from "@/lib/api";
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
 import { isAiConfiguredFor } from "@/lib/ai/provider";
+import { PERSONAS } from "@/server/lab/personas";
 import { RunConflictError, startRun } from "@/server/lab/runner";
+import { listPackages } from "@/server/travel/packages";
 
 export const dynamic = "force-dynamic";
 
@@ -34,9 +36,20 @@ export const GET = withAuth(async (session) => {
           : null,
     };
   });
+  const [aiConfigured, activePackages] = await Promise.all([
+    isAiConfiguredFor(session.organizationId),
+    listPackages(session.organizationId, { status: "active" }).catch(() => []),
+  ]);
+
   return Response.json({
     runs: withDelta,
-    aiConfigured: await isAiConfiguredFor(session.organizationId),
+    aiConfigured,
+    activePackagesCount: activePackages.length,
+    personas: PERSONAS.map((p) => ({
+      key: p.key,
+      label: p.label,
+      description: p.description,
+    })),
   });
 });
 

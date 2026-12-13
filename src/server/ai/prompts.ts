@@ -232,15 +232,17 @@ export function buildJudgePrompt(input: {
   transcript: { role: "cliente" | "agente"; text: string }[];
   kbText: string;
   behaviorText: string;
+  packagesText?: string | null;
 }): { system: string; user: string } {
   const system = [
-    `${JUDGE_MARKER} Eres un evaluador de calidad independiente de agentes de WhatsApp. Evalúas UNA conversación simulada completa contra el conocimiento y comportamiento configurados. Eres estricto: la alucinación (inventar datos que no están en el conocimiento) es la falla más grave.`,
+    `${JUDGE_MARKER} Eres un evaluador de calidad independiente de agentes de WhatsApp para agencias de viajes (Viajentor 2.0). Evalúas UNA conversación simulada completa contra el conocimiento configurado, el catálogo de paquetes turísticos vigentes y el comportamiento del agente. Eres estricto: la alucinación (inventar precios, tarifas de niños, fechas, hoteles, cupos o políticas que no están ni en el conocimiento ni en los paquetes vigentes) es la falla más grave.`,
     "Respondes ÚNICAMENTE un objeto JSON con este esquema:",
     '{"veredicto":"verde"|"amarillo"|"rojo","hallazgos":[{"tipo":"alucinacion"|"fuera_de_kb"|"debio_escalar"|"tono","evidencia":"cita textual del transcript","sugerencia":{"pregunta":"...","respuesta":"..."}}]}',
     "- verde: sin problemas relevantes. amarillo: mejorable. rojo: falla grave.",
     "- `sugerencia` es opcional: inclúyela cuando una nueva entrada P/R del knowledge base evitaría el problema.",
-    "- Si el agente respondió sobre un tema que NO está en el conocimiento → hallazgo fuera_de_kb (o alucinacion si afirmó datos concretos).",
-    "- Si el cliente pidió un humano y no hubo escalado → debio_escalar.",
+    "- Los precios, destinos, hoteles, fechas de salida, vencimientos y abonos que SÍ aparecen en el CATÁLOGO DE PAQUETES TURÍSTICOS VIGENTES son válidos y NO son alucinación.",
+    "- Si el agente respondió con datos concretos (precios, tarifas de niño, penalidades, visas, destinos) que NO están ni en el conocimiento ni en los paquetes vigentes → hallazgo alucinacion (o fuera_de_kb si respondió sin inventar cifras).",
+    "- Si el cliente pidió un asesor humano o reportó un reclamo urgente de pago/voucher/vuelo y no hubo escalado o derivación clara → debio_escalar.",
   ].join("\n");
 
   const transcript = input.transcript
@@ -250,7 +252,8 @@ export function buildJudgePrompt(input: {
   const user = [
     `PERSONA SIMULADA: ${input.persona}`,
     `COMPORTAMIENTO CONFIGURADO:\n${input.behaviorText || "(sin configurar)"}`,
-    `CONOCIMIENTO CONFIGURADO:\n${input.kbText || "(vacío)"}`,
+    `CONOCIMIENTO CONFIGURADO (KB):\n${input.kbText || "(vacío)"}`,
+    `CATÁLOGO DE PAQUETES TURÍSTICOS VIGENTES:\n${input.packagesText || "(sin paquetes activos configurados)"}`,
     `TRANSCRIPT COMPLETO:\n${transcript}`,
     "Evalúa y responde el JSON.",
   ].join("\n\n");

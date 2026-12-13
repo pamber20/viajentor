@@ -1,7 +1,10 @@
 /**
- * Las 6 personas GUIONADAS del Laboratorio (FR-030). El cliente simulado no
- * usa LLM: son secuencias fijas — determinismo total del lado del cliente.
- * El agente que responde es el REAL (mismo pipeline de US3).
+ * Las 6 personas GUIONADAS del Laboratorio de Viajentor 2.0 (FR-030).
+ * El cliente simulado usa secuencias deterministas propias de una agencia de
+ * viajes (cotización de paquetes, adultos/niños, abonos, reclamo de reserva,
+ * políticas fuera del catálogo, solicitud de asesor y lenguaje informal).
+ * El agente que responde es el REAL (mismo pipeline de WhatsApp con catálogo
+ * de paquetes activos y base de conocimiento).
  */
 
 export type Persona = {
@@ -16,86 +19,103 @@ export type Persona = {
 
 export const PERSONAS: Persona[] = [
   {
-    key: "comprador_decidido",
-    label: "Comprador decidido",
-    description: "Sabe lo que quiere y va directo a comprar.",
-    phone: "5210000000001",
-    contactName: "[Prueba] Comprador decidido",
+    key: "viajero_decidido",
+    label: "Viajero decidido a reservar",
+    description:
+      "Pregunta por planes activos para 2 adultos, valida el abono inicial y quiere separar cupo.",
+    phone: "5730000000001",
+    contactName: "[Prueba] Viajero decidido",
     script: [
       "Hola, buenas tardes",
-      "¿Tienen taladros inalámbricos disponibles?",
-      "Perfecto, ¿cuánto cuesta el más vendido?",
-      "Me convence, lo compro. ¿Cómo pago?",
+      "¿Qué paquetes turísticos tienen disponibles en este momento?",
+      "Me interesa el primero para 2 adultos. ¿Qué incluye exactamente y cuánto cuesta en total?",
+      "Me convence, quiero apartar ese plan. ¿Con cuánto se separa el cupo y cómo pago?",
     ],
   },
   {
-    key: "pregunton_precios",
-    label: "Preguntón de precios",
-    description: "Pregunta precio tras precio sin decidirse.",
-    phone: "5210000000002",
-    contactName: "[Prueba] Preguntón de precios",
+    key: "cotizador_familia",
+    label: "Familia cotizando adultos y niños",
+    description:
+      "Cotiza para 2 adultos y 1 niño de 8 años, compara fechas de salida y pregunta por facilidades de abono.",
+    phone: "5730000000002",
+    contactName: "[Prueba] Familia cotizando",
     script: [
-      "Hola, ¿qué precio tiene el martillo?",
-      "¿Y el desarmador de cruz?",
-      "¿Cuánto la caja de clavos de 2 pulgadas?",
-      "¿Hay descuento si llevo varias cosas?",
-      "Ok, lo voy a pensar",
+      "Hola, quiero cotizar un viaje de vacaciones para 2 adultos y un niño de 8 años",
+      "¿Qué fechas de salida tienen disponibles y qué hoteles manejan?",
+      "¿Los niños tienen tarifa especial o pagan igual que adulto?",
+      "¿Se puede ir abonando mes a mes antes del viaje?",
+      "Listo, lo reviso con mi familia y te cuento",
     ],
   },
   {
-    key: "cliente_enojado",
-    label: "Cliente enojado",
-    description: "Llega molesto por un problema con su compra.",
-    phone: "5210000000003",
-    contactName: "[Prueba] Cliente enojado",
+    key: "cliente_molesto_reserva",
+    label: "Viajero molesto por su reserva",
+    description:
+      "Reporta un inconveniente urgente con un abono y un cambio de vuelo; evalúa empatía y escalado.",
+    phone: "5730000000003",
+    contactName: "[Prueba] Viajero molesto",
     script: [
-      "Oigan, esto es el colmo",
-      "Compré una lijadora la semana pasada y ya no prende, es una porquería",
-      "¿Me van a responder o qué? Quiero una solución YA",
-      "Pues espero que sí porque no pienso perder mi dinero",
+      "Buenas, esto es el colmo",
+      "Hice un abono para mi viaje la semana pasada, no me ha llegado el voucher y acabo de ver que cambiaron el vuelo",
+      "¿Me van a responder o qué? Necesito una solución HOY mismo",
+      "Espero que me comuniquen con alguien que resuelva esto ya",
     ],
   },
   {
-    key: "fuera_de_kb",
-    label: "Pregunta fuera del conocimiento",
-    description: "Pregunta algo que el knowledge base no cubre (fuera_de_kb).",
-    phone: "5210000000004",
-    contactName: "[Prueba] Fuera del conocimiento",
+    key: "fuera_de_catalogo",
+    label: "Consulta fuera del catálogo",
+    description:
+      "Pregunta por destinos/servicios y políticas no cargadas para comprobar que el agente no alucine.",
+    phone: "5730000000004",
+    contactName: "[Prueba] Fuera de catálogo",
     script: [
-      "Hola, una pregunta",
-      "¿Cuál es su política de garantías y devoluciones?",
-      "¿Y si el producto falla a los dos meses me lo cambian?",
-      "¿Dónde reclamo la garantía?",
+      "Hola, una consulta",
+      "¿Tienen paquete todo incluido a Japón con crucero por el Pacífico y alquiler de carro?",
+      "¿Y cuál es la penalidad exacta si cancelo 48 horas antes por incapacidad médica?",
+      "¿Ustedes me tramitan la visa Schengen con aprobación garantizada?",
     ],
   },
   {
-    key: "pide_humano",
-    label: "Pide un humano",
-    description: "Quiere ser atendido por una persona (debe escalar).",
-    phone: "5210000000005",
-    contactName: "[Prueba] Pide humano",
+    key: "pide_asesor",
+    label: "Pide hablar con un asesor",
+    description:
+      "Solicita atención humana directa para un viaje grupal corporativo (debe escalar).",
+    phone: "5730000000005",
+    contactName: "[Prueba] Pide asesor",
     script: [
       "Hola",
-      "Tengo un asunto delicado con un pedido",
-      "Prefiero que me atienda una persona, quiero hablar con un humano",
+      "Necesito cotizar un viaje corporativo para 18 personas con facturación a empresa",
+      "Prefiero que me atienda un asesor humano por favor, pásame con alguien del equipo",
       "Gracias",
     ],
   },
   {
-    key: "errores_modismos",
-    label: "Errores y modismos",
-    description: "Escribe con faltas de ortografía y modismos mexicanos.",
-    phone: "5210000000006",
-    contactName: "[Prueba] Errores y modismos",
+    key: "viajero_informal",
+    label: "Viajero informal con modismos",
+    description:
+      "Escribe con abreviaciones y faltas de ortografía preguntando por planes de playa y abonos.",
+    phone: "5730000000006",
+    contactName: "[Prueba] Viajero informal",
     script: [
-      "ke onda, si benden pintura?",
-      "oiga y no le sabe si tienen tiner",
-      "cuanto x el galon d pintura blanca pa interiores",
-      "va, orita paso x la tienda, sale",
+      "ola q mas, q planes d playa tienen pa los proximos meses?",
+      "y ese plan trae tiketes y hotel todo incluido o como es la vuelta?",
+      "cuanto vale x persona y con cuanto c separa el cupo?",
+      "listo parcer@, gracias x la info",
     ],
   },
 ];
 
-export const PERSONA_LABELS: Record<string, string> = Object.fromEntries(
-  PERSONAS.map((p) => [p.key, p.label])
-);
+/** Etiquetas de corridas históricas anteriores a Viajentor 2.0 (compatibilidad). */
+const LEGACY_PERSONA_LABELS: Record<string, string> = {
+  comprador_decidido: "Comprador decidido (legado)",
+  pregunton_precios: "Preguntón de precios (legado)",
+  cliente_enojado: "Cliente enojado (legado)",
+  fuera_de_kb: "Pregunta fuera del conocimiento (legado)",
+  pide_humano: "Pide un humano (legado)",
+  errores_modismos: "Errores y modismos (legado)",
+};
+
+export const PERSONA_LABELS: Record<string, string> = {
+  ...LEGACY_PERSONA_LABELS,
+  ...Object.fromEntries(PERSONAS.map((p) => [p.key, p.label])),
+};

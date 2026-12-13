@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
   FlaskConical,
+  Package,
   Play,
   Sparkles,
   TrendingDown,
@@ -21,6 +22,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PageHeader } from "@/components/ui/page-header";
 import { Textarea } from "@/components/ui/textarea";
 
 type Run = {
@@ -31,6 +33,12 @@ type Run = {
   startedAt: string;
   finishedAt: string | null;
   delta: number | null;
+};
+
+type PersonaSummary = {
+  key: string;
+  label: string;
+  description: string;
 };
 
 type Hallazgo = {
@@ -58,6 +66,8 @@ const TIPO_LABELS: Record<Hallazgo["tipo"], string> = {
 
 export function LabClient() {
   const [runs, setRuns] = useState<Run[]>([]);
+  const [personas, setPersonas] = useState<PersonaSummary[]>([]);
+  const [activePackagesCount, setActivePackagesCount] = useState<number | null>(null);
   const [aiConfigured, setAiConfigured] = useState(true);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [detail, setDetail] = useState<{ run: Run; cases: Case[] } | null>(null);
@@ -68,9 +78,20 @@ export function LabClient() {
   const refetchRuns = useCallback(async () => {
     const res = await fetch("/api/lab/runs").catch(() => null);
     if (!res?.ok) return;
-    const data = (await res.json()) as { runs: Run[]; aiConfigured: boolean };
+    const data = (await res.json()) as {
+      runs: Run[];
+      aiConfigured: boolean;
+      activePackagesCount?: number;
+      personas?: PersonaSummary[];
+    };
     setRuns(data.runs);
     setAiConfigured(data.aiConfigured);
+    if (typeof data.activePackagesCount === "number") {
+      setActivePackagesCount(data.activePackagesCount);
+    }
+    if (Array.isArray(data.personas)) {
+      setPersonas(data.personas);
+    }
     if (!selectedRunId && data.runs[0]) setSelectedRunId(data.runs[0].id);
   }, [selectedRunId]);
 
@@ -109,29 +130,41 @@ export function LabClient() {
       const data = (await res.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setError(data?.error?.message ?? "No se pudo lanzar la corrida");
+      setError(data?.error?.message ?? "No se pudo iniciar la evaluación");
       return;
     }
     const data = (await res.json()) as { runId: string };
     setSelectedRunId(data.runId);
-    setProgress({ done: 0, total: 6 });
+    setProgress({ done: 0, total: personas.length || 6 });
     void refetchRuns();
   }
 
+  const running = runs.some((r) => r.status === "running");
+  const lastDoneRun = runs.find((r) => r.status === "done" && r.score !== null);
+
   if (!aiConfigured) {
     return (
-      <div className="flex h-full flex-col">
-        <Header running={false} launching={false} onLaunch={() => {}} disabled />
-        <div className="m-6 rounded-lg border border-brand-soft bg-brand-tint p-8 text-center">
-          <Sparkles className="mx-auto mb-2 h-8 w-8 text-primary" />
-          <p className="font-medium">
+      <div className="flex h-full flex-col bg-background">
+        <PageHeader
+          title="Laboratorio de pruebas"
+          subtitle="Evalúa tu agente con 6 viajeros simulados y tu catálogo vigente, sin enviar mensajes reales ni crear cotizaciones."
+          actions={
+            <Button disabled>
+              <Play className="h-4 w-4" />
+              Correr evaluación
+            </Button>
+          }
+        />
+        <div className="m-6 rounded-xl border border-brand-soft bg-brand-tint p-8 text-center">
+          <Sparkles className="mx-auto mb-2 h-8 w-8 text-brand" />
+          <p className="font-semibold text-foreground">
             Configura tu proveedor de IA para usar el Laboratorio
           </p>
-          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+          <p className="mx-auto mt-1 max-w-md text-sm text-text-2">
             El Laboratorio necesita un proveedor de IA activo: configúralo en{" "}
             <Link
               href="/settings/ai"
-              className="font-medium text-brand-text underline underline-offset-2"
+              className="font-semibold text-brand-ink underline underline-offset-2"
             >
               Ajustes → IA
             </Link>{" "}
@@ -142,30 +175,79 @@ export function LabClient() {
     );
   }
 
-  const running = runs.some((r) => r.status === "running");
-
   return (
-    <div className="flex h-full flex-col overflow-y-auto">
-      <Header
-        running={running}
-        launching={launching}
-        onLaunch={() => void launch()}
-        disabled={false}
+    <div className="flex h-full flex-col overflow-y-auto bg-background">
+      <PageHeader
+        title="Laboratorio de pruebas"
+        subtitle="Simula 6 viajeros reales contra tu agente y catálogo de paquetes activos, sin enviar mensajes por WhatsApp ni crear cotizaciones reales."
+        metrics={[
+          { label: "Corridas", value: runs.length },
+          {
+            label: "Último score",
+            value: lastDoneRun?.score != null ? `${lastDoneRun.score}/100` : "—",
+            tone:
+              lastDoneRun?.score != null
+                ? lastDoneRun.score >= 80
+                  ? "success"
+                  : lastDoneRun.score >= 50
+                    ? "warning"
+                    : "danger"
+                : "default",
+          },
+          {
+            label: "Paquetes activos evaluados",
+            value: activePackagesCount ?? "—",
+            tone: activePackagesCount === 0 ? "warning" : "brand",
+          },
+        ]}
+        actions={
+          <Button onClick={() => void launch()} disabled={running || launching}>
+            <Play className="h-4 w-4" />
+            {running ? "Evaluación en curso…" : "Correr evaluación"}
+          </Button>
+        }
       />
-      {error && <p className="px-4 pt-3 text-sm text-destructive sm:px-6">{error}</p>}
+
+      {activePackagesCount === 0 && (
+        <div className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning-soft bg-warning-tint px-4 py-3 text-xs text-warning-text sm:mx-6">
+          <span className="flex items-center gap-2 font-medium">
+            <Package className="h-4 w-4 shrink-0" />
+            Aún no tienes paquetes turísticos activos. El agente se evaluará solo con la base de conocimiento (KB).
+          </span>
+          <Link
+            href="/packages"
+            className="font-semibold underline underline-offset-2 hover:opacity-80"
+          >
+            Ir a Paquetes Turísticos
+          </Link>
+        </div>
+      )}
+
+      {error && (
+        <p
+          role="alert"
+          className="mx-4 mt-3 rounded-lg border border-danger-soft bg-danger-tint px-3.5 py-2 text-xs font-medium text-danger-text sm:mx-6"
+        >
+          {error}
+        </p>
+      )}
 
       {running && progress && (
-        <div className="mx-6 mt-4 rounded-lg border bg-card p-4">
+        <div className="mx-4 mt-4 rounded-xl border border-border bg-card p-4 shadow-sm sm:mx-6">
           <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="font-medium">Evaluando personas…</span>
-            <span className="text-muted-foreground">
+            <span className="font-semibold text-foreground">
+              Evaluando viajeros simulados…
+            </span>
+            <span className="tabular-nums text-text-3">
               {progress.done} / {progress.total}
             </span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-secondary">
             <div
-              className="h-full rounded-full bg-primary transition-all"
-              style={{ width: `${(progress.done / progress.total) * 100}%` }}
+              className="h-full rounded-full bg-brand transition-all"
+              style={{
+                width: `${progress.total > 0 ? (progress.done / progress.total) * 100 : 0}%`,
+              }}
             />
           </div>
         </div>
@@ -177,51 +259,54 @@ export function LabClient() {
           selectedRunId={selectedRunId}
           onSelect={setSelectedRunId}
         />
+
         {detail ? (
           <Report detail={detail} onApplied={() => void refetchDetail(detail.run.id)} />
         ) : (
-          <EmptyState
-            icon={FlaskConical}
-            className="rounded-lg border border-dashed p-10"
-            title={runs.length === 0 ? "Sin corridas todavía" : "Elige una corrida"}
-            description={
-              runs.length === 0
-                ? "Corre tu primera evaluación: 6 clientes simulados conversarán con tu agente y un juez calificará cada conversación."
-                : "Abre una corrida del historial para ver su reporte."
-            }
-          />
+          <div className="space-y-4">
+            <EmptyState
+              icon={FlaskConical}
+              className="rounded-xl border border-dashed border-border-strong bg-card p-10"
+              title={runs.length === 0 ? "Sin evaluaciones todavía" : "Selecciona una corrida"}
+              description={
+                runs.length === 0
+                  ? "Ejecuta tu primera prueba: 6 viajeros simulados conversarán con tu agente sobre paquetes, tarifas, abonos y reclamos, y un juez evaluará alucinaciones y escalado."
+                  : "Abre una evaluación del historial para revisar el score, los hallazgos y las transcripciones."
+              }
+              action={
+                runs.length === 0 ? (
+                  <Button onClick={() => void launch()} disabled={running || launching}>
+                    <Play className="h-4 w-4" />
+                    Correr primera evaluación
+                  </Button>
+                ) : undefined
+              }
+            />
+
+            {personas.length > 0 && (
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm">
+                    Escenarios de Viajentor 2.0 ({personas.length} viajeros simulados)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="grid gap-2.5 sm:grid-cols-2">
+                  {personas.map((p) => (
+                    <div
+                      key={p.key}
+                      className="rounded-lg border border-border bg-subtle p-3"
+                    >
+                      <p className="text-xs font-bold text-foreground">{p.label}</p>
+                      <p className="mt-0.5 text-xs text-text-3">{p.description}</p>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+          </div>
         )}
       </div>
     </div>
-  );
-}
-
-function Header({
-  running,
-  launching,
-  onLaunch,
-  disabled,
-}: {
-  running: boolean;
-  launching: boolean;
-  onLaunch: () => void;
-  disabled: boolean;
-}) {
-  return (
-    <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6 sm:py-4">
-      <div>
-        <h2 className="flex items-center gap-2 text-[17px] font-bold tracking-tight">
-          <FlaskConical className="h-4 w-4 text-primary" /> Laboratorio
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          Sandbox interno — no envía mensajes reales
-        </p>
-      </div>
-      <Button onClick={onLaunch} disabled={disabled || running || launching}>
-        <Play className="h-4 w-4" />
-        {running ? "Corrida en curso…" : "Correr evaluación"}
-      </Button>
-    </header>
   );
 }
 
@@ -236,26 +321,26 @@ function HistoryList({
 }) {
   return (
     <div className="space-y-2">
-      <p className="kicker">
-        Historial
-      </p>
+      <p className="text-xs font-semibold text-text-3">Historial de evaluaciones</p>
       {runs.length === 0 && (
-        <p className="text-xs text-muted-foreground">Sin corridas todavía.</p>
+        <p className="text-xs text-text-3">Sin corridas todavía.</p>
       )}
       {runs.map((run) => (
         <button
           key={run.id}
           onClick={() => onSelect(run.id)}
-          className={`w-full rounded-lg border p-3 text-left transition-colors hover:bg-accent ${
-            selectedRunId === run.id ? "border-brand bg-brand-tint" : "border-border-strong bg-card"
+          className={`w-full rounded-xl border p-3 text-left transition-colors hover:bg-accent ${
+            selectedRunId === run.id
+              ? "border-brand bg-brand-tint"
+              : "border-border bg-card"
           }`}
         >
           <div className="flex items-center justify-between">
             <ScoreBadge run={run} />
             {run.delta !== null && run.delta !== 0 && (
               <span
-                className={`flex items-center gap-0.5 text-xs font-medium ${
-                  run.delta > 0 ? "text-success" : "text-destructive"
+                className={`flex items-center gap-0.5 text-xs font-semibold tabular-nums ${
+                  run.delta > 0 ? "text-success-text" : "text-danger-text"
                 }`}
               >
                 {run.delta > 0 ? (
@@ -268,8 +353,8 @@ function HistoryList({
               </span>
             )}
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            {new Date(run.startedAt).toLocaleString("es-MX", {
+          <p className="mt-1 text-[11px] tabular-nums text-text-3">
+            {new Date(run.startedAt).toLocaleString("es-CO", {
               day: "numeric",
               month: "short",
               hour: "2-digit",
@@ -287,7 +372,11 @@ function ScoreBadge({ run }: { run: Run }) {
   if (run.status === "failed") return <Badge variant="destructive">Fallida</Badge>;
   const score = run.score ?? 0;
   const variant = score >= 80 ? "success" : score >= 50 ? "warning" : "destructive";
-  return <Badge variant={variant}>Score {score}</Badge>;
+  return (
+    <Badge variant={variant} className="tabular-nums">
+      Score {score}
+    </Badge>
+  );
 }
 
 function Report({
@@ -303,12 +392,12 @@ function Report({
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle>Reporte</CardTitle>
+            <CardTitle>Resultado de la evaluación</CardTitle>
             <ScoreBadge run={run} />
           </div>
           {run.status === "failed" && (
-            <p className="text-sm text-destructive">
-              La corrida falló: {run.error ?? "error desconocido"}. Vuelve a
+            <p className="text-sm text-danger-text">
+              La evaluación falló: {run.error ?? "error desconocido"}. Vuelve a
               intentarlo.
             </p>
           )}
@@ -316,12 +405,18 @@ function Report({
         {run.status === "done" && (
           <CardContent>
             <div className="grid grid-cols-3 gap-3 text-center text-sm">
-              {(["verde", "amarillo", "rojo"] as const).map((v) => (
-                <div key={v} className="rounded-md border p-3">
-                  <p className="text-2xl font-bold">
-                    {cases.filter((c) => c.veredicto === v).length}
+              {(
+                [
+                  { key: "verde", label: "Aprobados", tone: "text-success-text" },
+                  { key: "amarillo", label: "Mejorables", tone: "text-warning-text" },
+                  { key: "rojo", label: "Con fallas", tone: "text-danger-text" },
+                ] as const
+              ).map((v) => (
+                <div key={v.key} className="rounded-lg border border-border bg-subtle p-3">
+                  <p className={`text-2xl font-bold tabular-nums ${v.tone}`}>
+                    {cases.filter((c) => c.veredicto === v.key).length}
                   </p>
-                  <p className="capitalize text-muted-foreground">{v}s</p>
+                  <p className="text-xs text-text-3">{v.label}</p>
                 </div>
               ))}
             </div>
@@ -347,30 +442,31 @@ function CaseCard({ testCase, onApplied }: { testCase: Case; onApplied: () => vo
   const c = testCase;
   const icon =
     c.veredicto === "verde" ? (
-      <CheckCircle2 className="h-4 w-4 text-success" />
+      <CheckCircle2 className="h-4 w-4 text-success-text" />
     ) : c.veredicto === "amarillo" ? (
       <AlertTriangle className="h-4 w-4 text-warning-text" />
     ) : c.veredicto === "rojo" ? (
-      <XCircle className="h-4 w-4 text-destructive" />
+      <XCircle className="h-4 w-4 text-danger-text" />
     ) : (
-      <AlertTriangle className="h-4 w-4 text-muted-foreground" />
+      <AlertTriangle className="h-4 w-4 text-text-3" />
     );
 
   return (
-    <Card>
+    <Card className="transition-all duration-150 hover:border-brand hover:shadow-md">
       <CardHeader className="pb-3">
         <button
-          className="flex w-full items-center justify-between"
+          type="button"
+          className="flex w-full items-center justify-between text-left"
           onClick={() => setOpen(!open)}
         >
-          <span className="flex items-center gap-2 text-sm font-semibold">
+          <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
             {icon}
             {c.personaLabel}
             {c.status === "judge_failed" && (
-              <Badge variant="secondary">sin veredicto</Badge>
+              <Badge variant="secondary">Sin veredicto</Badge>
             )}
           </span>
-          <span className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="flex items-center gap-2 text-xs text-text-3">
             {c.hallazgos.length > 0 && `${c.hallazgos.length} hallazgo(s)`}
             {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </span>
@@ -381,19 +477,21 @@ function CaseCard({ testCase, onApplied }: { testCase: Case; onApplied: () => vo
           {c.hallazgos.map((h, i) => (
             <HallazgoCard key={i} hallazgo={h} caseId={c.id} index={i} onApplied={onApplied} />
           ))}
-          <div className="rounded-md border bg-background p-3">
-            <p className="mb-2 kicker">
-              Transcript
+          <div className="rounded-lg border border-border bg-subtle p-3">
+            <p className="mb-2 text-xs font-semibold text-text-3">
+              Conversación simulada
             </p>
             <div className="space-y-1.5 text-sm">
               {c.transcript.map((t, i) => (
                 <p key={i}>
                   <span
                     className={
-                      t.role === "cliente" ? "text-info" : "text-primary"
+                      t.role === "cliente"
+                        ? "font-semibold text-info-text"
+                        : "font-semibold text-brand-ink"
                     }
                   >
-                    {t.role === "cliente" ? "Cliente" : "Agente"}:
+                    {t.role === "cliente" ? "Viajero" : "Agente"}:
                   </span>{" "}
                   {t.text}
                 </p>
@@ -439,8 +537,8 @@ function HallazgoCard({
   }
 
   return (
-    <div className="rounded-md border border-warning-soft bg-warning-tint p-3">
-      <div className="flex items-center justify-between">
+    <div className="rounded-lg border border-warning-soft bg-warning-tint p-3">
+      <div className="flex items-center justify-between gap-2">
         <Badge variant="warning">{TIPO_LABELS[hallazgo.tipo]}</Badge>
         {hallazgo.sugerencia && !applied && !editing && (
           <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
@@ -448,15 +546,17 @@ function HallazgoCard({
           </Button>
         )}
         {applied && (
-          <span className="text-xs text-success">Agregado al conocimiento ✓</span>
+          <span className="text-xs font-semibold text-success-text">
+            Agregado al conocimiento ✓
+          </span>
         )}
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        <span className="font-medium text-foreground">Evidencia:</span>{" "}
+      <p className="mt-2 text-sm text-text-2">
+        <span className="font-semibold text-foreground">Evidencia:</span>{" "}
         {hallazgo.evidencia}
       </p>
       {editing && hallazgo.sugerencia && (
-        <div className="mt-3 space-y-2 rounded-md border bg-card p-3">
+        <div className="mt-3 space-y-2 rounded-lg border border-border bg-card p-3">
           <div className="space-y-1">
             <Label htmlFor={`sug-q-${caseId}-${index}`}>Pregunta</Label>
             <Input
@@ -480,7 +580,7 @@ function HallazgoCard({
               onClick={() => void apply()}
               disabled={saving || !pregunta.trim() || !respuesta.trim()}
             >
-              {saving ? "Guardando…" : "Guardar en el KB"}
+              {saving ? "Guardando…" : "Guardar en conocimiento"}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
               Cancelar
