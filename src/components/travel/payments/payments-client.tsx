@@ -61,18 +61,20 @@ export function PaymentsClient() {
     setLoading(true);
     try {
       const [quotesRes, paymentsRes] = await Promise.all([
-        fetch("/api/travel/quotes"),
+        fetch("/api/travel/quotes?isBooking=true"),
         fetch("/api/travel/payments"),
       ]);
 
       if (quotesRes.ok) {
         const qData = await quotesRes.json();
-        const loadedQuotes: TravelQuoteDto[] = qData.quotes ?? [];
+        const loadedQuotes: TravelQuoteDto[] = ((qData.quotes ?? []) as TravelQuoteDto[]).filter(
+          (q) => Boolean(q.isBooking)
+        );
         setQuotes(loadedQuotes);
         if (loadedQuotes.length > 0 && !selectedQuoteId) {
-          // Seleccionar por defecto la primera reserva o cotización activa
-          const firstBooking = loadedQuotes.find((q) => q.isBooking) ?? loadedQuotes[0];
-          setSelectedQuoteId(firstBooking?.id ?? null);
+          setSelectedQuoteId(loadedQuotes[0]?.id ?? null);
+        } else if (selectedQuoteId && !loadedQuotes.some((q) => q.id === selectedQuoteId)) {
+          setSelectedQuoteId(loadedQuotes[0]?.id ?? null);
         }
       }
 
@@ -145,8 +147,8 @@ export function PaymentsClient() {
 
       totalCollected += paid;
 
-      // Solo consideramos cartera de cotizaciones ganadas o reservas
-      if (quote.isBooking || quote.status === "accepted" || quote.status === "completed") {
+      // Solo consideramos cartera de reservas confirmadas (isBooking === true)
+      if (quote.isBooking) {
         totalPendingReceivable += balance;
         confirmedSalesTotal += total;
 
@@ -351,7 +353,9 @@ export function PaymentsClient() {
             <div className="space-y-2 max-h-[680px] overflow-y-auto pr-1">
               {filteredQuotes.length === 0 ? (
                 <div className="rounded-2xl border border-dashed p-8 text-center text-text-3 text-xs">
-                  No se encontraron cotizaciones o viajes con esa búsqueda.
+                  {searchQuery.trim()
+                    ? "No se encontraron reservas confirmadas con esa búsqueda."
+                    : "Aún no hay reservas confirmadas. Cuando conviertas una cotización en reserva aparecerá aquí."}
                 </div>
               ) : (
                 filteredQuotes.map((quote) => {
