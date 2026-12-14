@@ -2664,17 +2664,21 @@ export function PackageBuilder({
 
           {/* Botones al pie del formulario */}
           <div className="flex items-center justify-between gap-2 pt-4 border-t">
-            {isEditing && onQuoteWithPackage && initialPackage && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onQuoteWithPackage(initialPackage)}
-                className="gap-1.5 text-xs text-brand border-brand-soft hover:bg-brand-soft"
-              >
-                <Package className="h-4 w-4" />
-                Cotizar a un Cliente con este Paquete
-              </Button>
-            )}
+            {isEditing &&
+              onQuoteWithPackage &&
+              initialPackage &&
+              initialPackage.status === "active" &&
+              status === "active" && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onQuoteWithPackage(initialPackage)}
+                  className="gap-1.5 text-xs text-brand border-brand-soft hover:bg-brand-soft"
+                >
+                  <Package className="h-4 w-4" />
+                  Cotizar a un Cliente con este Paquete
+                </Button>
+              )}
 
             <div className="flex items-center gap-2 ml-auto">
               <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>

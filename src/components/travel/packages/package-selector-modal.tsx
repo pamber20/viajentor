@@ -46,7 +46,6 @@ export function PackageSelectorModal({
   const [packages, setPackages] = useState<TravelPackageDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [filterActiveOnly, setFilterActiveOnly] = useState(true);
   const [pickingPkg, setPickingPkg] = useState<TravelPackageDto | null>(null);
 
   useEffect(() => {
@@ -56,7 +55,7 @@ export function PackageSelectorModal({
     async function loadPackages() {
       try {
         setLoading(true);
-        const res = await fetch("/api/travel/packages", { cache: "no-store" });
+        const res = await fetch("/api/travel/packages?status=active", { cache: "no-store" });
         if (!res.ok) throw new Error("Error al obtener paquetes");
         const data = await res.json();
         if (isMounted) {
@@ -79,7 +78,7 @@ export function PackageSelectorModal({
 
   const filteredPackages = useMemo(() => {
     return packages.filter((pkg) => {
-      if (filterActiveOnly && pkg.status !== "active") return false;
+      if (pkg.status !== "active") return false;
       if (isPackageExpired(pkg.expiresAt)) return false;
       const validDeps = getActiveFutureDepartures(
         resolvePackageDepartures(pkg),
@@ -95,7 +94,7 @@ export function PackageSelectorModal({
       const matchDesc = pkg.description?.toLowerCase().includes(q);
       return matchTitle || matchDest || matchOrigin || matchDesc;
     });
-  }, [packages, filterActiveOnly, search]);
+  }, [packages, search]);
 
   if (!isOpen) return null;
 
@@ -139,15 +138,9 @@ export function PackageSelectorModal({
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={filterActiveOnly}
-              onChange={(e) => setFilterActiveOnly(e.target.checked)}
-              className="rounded border-border text-primary focus:ring-primary h-4 w-4"
-            />
-            <span>Mostrar sólo paquetes activos</span>
-          </label>
+          <span className="text-xs text-muted-foreground">
+            Solo se muestran paquetes activos y vigentes.
+          </span>
         </div>
 
         {/* Content list */}

@@ -325,6 +325,15 @@ export function QuoteBuilder({
         if (!res.ok) return;
         const data = await res.json();
         const pkg = (data.package ?? data) as TravelPackageDto;
+        if (pkg && pkg.status !== "active") {
+          toast(
+            pkg.status === "draft"
+              ? `No se puede cotizar "${pkg.title}" porque está en Borrador. Actívalo primero.`
+              : `No se puede cotizar "${pkg.title}" porque está Archivado.`,
+            "error"
+          );
+          return;
+        }
         if (pkg && (pkg.destination || pkg.title)) {
           applyPackage(pkg, initialDepartureId);
         }

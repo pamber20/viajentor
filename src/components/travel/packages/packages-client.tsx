@@ -163,6 +163,15 @@ export function PackagesClient() {
   };
 
   const handleQuoteWithPackage = (pkg: TravelPackageDto, departureId?: string) => {
+    if (pkg.status !== "active") {
+      toast(
+        pkg.status === "draft"
+          ? "Este paquete está en Borrador. Actívalo primero para poder cotizarlo."
+          : "Este paquete está Archivado y no se puede cotizar.",
+        "error"
+      );
+      return;
+    }
     if (departureId) {
       router.push(`/quotes?packageId=${pkg.id}&departureId=${encodeURIComponent(departureId)}`);
       return;
@@ -515,16 +524,36 @@ export function PackagesClient() {
                   </div>
 
                   {/* Acciones principales */}
-                  <div className="flex items-center gap-2 pt-1 border-t border-border/50">
-                    <Button
-                      size="sm"
-                      disabled={!hasValidDepartures}
-                      onClick={() => handleQuoteWithPackage(pkg)}
-                      className="flex-1 gap-1.5 text-xs font-semibold shadow-sm"
-                    >
-                      <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-                      {hasValidDepartures ? "Cotizar con este Paquete" : "Paquete Vencido"}
-                    </Button>
+                  <div className="flex items-center gap-2 pt-1 border-t border-border">
+                    {(() => {
+                      const canQuote = pkg.status === "active" && hasValidDepartures;
+                      const quoteBtnLabel =
+                        pkg.status === "draft"
+                          ? "En Borrador"
+                          : pkg.status === "archived"
+                            ? "Archivado"
+                            : !hasValidDepartures
+                              ? "Paquete Vencido"
+                              : "Cotizar con este Paquete";
+                      return (
+                        <Button
+                          size="sm"
+                          disabled={!canQuote}
+                          onClick={() => handleQuoteWithPackage(pkg)}
+                          title={
+                            pkg.status === "draft"
+                              ? "Activa este paquete para poder cotizarlo"
+                              : pkg.status === "archived"
+                                ? "Los paquetes archivados no se pueden cotizar"
+                                : undefined
+                          }
+                          className="flex-1 gap-1.5 text-xs font-semibold shadow-sm"
+                        >
+                          <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                          {quoteBtnLabel}
+                        </Button>
+                      );
+                    })()}
 
                     <Button
                       variant="outline"
