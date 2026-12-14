@@ -19,6 +19,8 @@ import {
   ShieldCheck,
   Sparkles,
   Loader2,
+  Upload,
+  Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +39,8 @@ import {
   resolvePackageDepartures,
 } from "@/lib/travel/departures";
 import { PackageBuilder } from "@/components/travel/packages/package-builder";
+import { ImportPackagesModal } from "@/components/travel/packages/import-packages-modal";
+import { buildPackagesExportJson } from "@/lib/travel/package-import";
 import type { TravelPackageDeparture } from "@/lib/travel/types";
 import type { TravelPackageDto } from "@/server/travel/packages";
 
@@ -57,9 +61,25 @@ export function PackagesClient() {
   const [deletePackageId, setDeletePackageId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  // Duplicando
+  // Duplicando / Importando
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
   const [quoteDepartureModalPkg, setQuoteDepartureModalPkg] = useState<TravelPackageDto | null>(null);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+
+  const handleExportJson = () => {
+    if (packages.length === 0) return;
+    const json = buildPackagesExportJson(packages);
+    const blob = new Blob([json], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `paquetes-viajentor-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast(`${packages.length} paquete(s) exportado(s) en JSON`, "success");
+  };
 
   const fetchPackages = useCallback(async () => {
     try {
@@ -206,16 +226,32 @@ export function PackagesClient() {
           { label: "Borradores", value: metrics.drafts, tone: "warning" },
         ]}
         actions={
-          <Button
-            onClick={() => {
-              setEditingPackage(null);
-              setIsBuilderOpen(true);
-            }}
-            className="gap-1.5"
-          >
-            <Plus className="h-4 w-4" />
-            Crear paquete
-          </Button>
+          <>
+            {packages.length > 0 && (
+              <Button variant="outline" onClick={handleExportJson} className="gap-1.5">
+                <Download className="h-4 w-4" />
+                Exportar JSON
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              onClick={() => setIsImportOpen(true)}
+              className="gap-1.5"
+            >
+              <Upload className="h-4 w-4" />
+              Importar
+            </Button>
+            <Button
+              onClick={() => {
+                setEditingPackage(null);
+                setIsBuilderOpen(true);
+              }}
+              className="gap-1.5"
+            >
+              <Plus className="h-4 w-4" />
+              Crear paquete
+            </Button>
+          </>
         }
       />
 
@@ -596,6 +632,21 @@ export function PackagesClient() {
           </div>
         </div>
       )}
+
+      {/* Modal de importación CSV/JSON en borrador */}
+      <ImportPackagesModal
+        isOpen={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+        onImported={(count) => {
+          setIsImportOpen(false);
+          setStatusFilter("draft");
+          toast(
+            `${count} ${count === 1 ? "paquete importado" : "paquetes importados"} en borrador`,
+            "success"
+          );
+          void fetchPackages();
+        }}
+      />
 
       {/* ConfirmDialog para eliminar paquete */}
       <ConfirmDialog

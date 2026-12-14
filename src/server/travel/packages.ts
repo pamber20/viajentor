@@ -504,3 +504,21 @@ export async function duplicatePackage(
     status: "draft",
   });
 }
+
+export async function createPackagesBulk(
+  organizationId: string,
+  packagesInput: Array<Omit<CreatePackageInput, "organizationId">>
+): Promise<{ count: number; packages: TravelPackageDto[] }> {
+  const created: TravelPackageDto[] = [];
+  for (const item of packagesInput) {
+    const pkg = await createPackage({
+      ...item,
+      organizationId,
+      // Al importar masivamente siempre se guardan en borrador por defecto
+      // para que la agencia revise precios, fechas y salidas antes de activar.
+      status: item.status ?? "draft",
+    });
+    created.push(pkg);
+  }
+  return { count: created.length, packages: created };
+}
